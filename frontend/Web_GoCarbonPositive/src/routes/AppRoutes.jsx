@@ -9,7 +9,6 @@ import { ORG_DEFAULT_TAB_ID, ORG_TAB_CONFIG } from "@config/orgTabConfig";
 import ProtectedRoute from "@shared/components/ProtectedRoute";
 import PrivacyPolicy from "@shared/components/Privacy";
 import TermsAndConditions from "@shared/components/TermsAndConditions";
-
 import Home from "@features/user/pages/Home";
 import HomeUser from "@features/user/pages/HomeUser";
 import HomeOrganisation from "@features/user/pages/HomeOrganisation";
@@ -24,14 +23,12 @@ import Faq from "@features/user/pages/FAQ";
 import NotFoundAnimation from "@features/user/pages/NotFoundAnimation";
 import UserDashboard from "@features/user/pages/userDashboard";
 import UserProfile from "@features/user/components/UserProfile";
-
 import Login from "@features/auth/pages/Login";
 import Signup from "@features/auth/pages/Signup";
 import ForgotPassword from "@features/auth/pages/ForgotPassword";
 import ResetPassword from "@features/auth/pages/ResetPassword";
 import JoinOrganisation from "@features/auth/pages/JoinOrganisation";
 import OAuthSuccess from "@features/auth/pages/OAuthSuccess";
-
 import Blog from "@features/blog/pages/blog";
 import BlogDetailPage from "@features/blog/pages/blog-detail";
 import Careers from "@features/careers/pages/Careers";
@@ -44,18 +41,14 @@ import MarketplaceSellPage from "@features/marketplace1/pages/MarketplaceSellPag
 import MarketplaceCreateListingPage from "@features/marketplace1/pages/MarketplaceCreateListingPage";
 import MarketplacePortfolioPage from "@features/marketplace1/pages/MarketplacePortfolioPage";
 import MarketplaceMethodologyPage from "@features/marketplace1/pages/MarketplaceMethodologyPage";
-
 import ViewAssets from "@shared/pages/ViewAssets";
 import WalletPage from "@shared/pages/wallet";
 import Upload from "@shared/pages/upload";
-
 import ArenaStandalonePage from "@features/arena/pages/arenaStandalone";
 import ArenaRewardsPage from "@features/arena/pages/rewards";
 import ArenaHistoryPage from "@features/arena/pages/history";
 import ArenaLeaderboardPage from "@features/arena/pages/leaderboard";
 import ArenaQuizPage from "@features/arena/pages/quiz";
-
-
 import OrgDashboard, {
   ORG_DASHBOARD_TAB_COMPONENTS,
 } from "@features/org/pages/OrgDashboard";
@@ -64,7 +57,6 @@ import AddAsset from "@features/org/components/AddAsset";
 import BlueCarbonPage from "@features/org/pages/BlueCarbonPage";
 import BlueCarbonOperations from "@features/org/pages/BlueCarbonOperations";
 import FieldDashboard from "@features/field/pages/FieldDashboard";
-
 import AdminOverview from "@features/admin/pages/Overview";
 import AdminUsers from "@features/admin/pages/User Management";
 import AdminSupport from "@features/admin/pages/Support";
