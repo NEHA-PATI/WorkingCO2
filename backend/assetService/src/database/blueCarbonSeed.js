@@ -9,7 +9,10 @@ function boundary([lng,lat], size) { return { type:'Polygon', coordinates:[[ [ln
 async function seed() {
   const client=await pool.connect();
   try { await client.query('BEGIN');
-    const org=(await client.query('SELECT org_id FROM organizations ORDER BY created_at LIMIT 1')).rows[0];
+    const org=(await client.query(
+      'SELECT org_id FROM organizations WHERE ($1::varchar IS NULL OR org_id=$1) ORDER BY created_at LIMIT 1',
+      [process.env.BLUE_CARBON_SEED_ORG_ID || null]
+    )).rows[0];
     if(!org) throw new Error('Create or approve an organization before seeding Blue Carbon demo data');
     const user=(await client.query("SELECT COALESCE(u_id,id::text) AS id FROM users ORDER BY created_at LIMIT 1")).rows[0];
     for(const item of projects){

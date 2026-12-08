@@ -380,7 +380,6 @@ const AppRoutes = () => {
                 path={tab.path ?? tab.id}
                 element={getOrgTabElement(tab.id)}
               />
-
             ))}
             <Route path="*" element={<Navigate to={ORG_DEFAULT_TAB_ID} replace />} />
           </Route>

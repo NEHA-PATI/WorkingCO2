@@ -209,7 +209,7 @@ export default function BlueCarbonOperations() {
       try {
         const settings = JSON.parse(saved);
         if ([100, 300, 500].includes(Number(settings.blockSize))) setBlockSize(Number(settings.blockSize));
-        if ([10, 30, 50].includes(Number(settings.innerGridSize))) setInnerGridSize(Number(settings.innerGridSize));
+        if ([10, 30, 50, 250, 500].includes(Number(settings.innerGridSize))) setInnerGridSize(Number(settings.innerGridSize));
         if (settings.frequency) setFrequency(settings.frequency);
       } catch { /* ignore malformed browser cache */ }
     }
@@ -236,9 +236,12 @@ export default function BlueCarbonOperations() {
 
   const blocks = useMemo(() => makeBlocks(tiles, blockSize, innerGridSize), [tiles, blockSize, innerGridSize]);
   const visibleBlocks = useMemo(() => blocks.map((block) => ({ ...block, tiles: block.tiles.filter((tile) => healthFilter === "ALL" || satelliteStatus(tile) === healthFilter) })).filter((block) => healthFilter === "ALL" || block.tiles.length), [blocks, healthFilter]);
-  const processSatellite = async () => { setMessage("Queued Sentinel-2 processing for every grid…"); try { const queued = await blueCarbonApi.processSatellite(projectId); const jobId = queued.data?.job_id; if (!jobId) throw new Error("Satellite job was not created"); const poll = async () => { const result = await blueCarbonApi.satelliteJob(jobId); const job = result.data; if (Number(job.processed || 0) > 0) await refresh(projectId); if (job.status === "complete") { setMessage(`${job.processed} grids processed from Copernicus.`); await refresh(projectId); } else if (job.status === "failed") setMessage(`Satellite processing failed: ${job.error}`); else { setMessage(`Satellite processing ${job.status}… ${job.processed || 0}/${job.total || "?"} grids`); window.setTimeout(poll, 2000); } }; await poll(); } catch (error) { setMessage(error?.response?.data?.message || "Satellite processing could not be started."); } };
+  const processSatellite = async () => { if (!projectId) return setMessage("Select a Blue Carbon project first."); setMessage("Queued Sentinel-2 processing for every grid…"); try { const queued = await blueCarbonApi.processSatellite(projectId); const jobId = queued.data?.job_id; if (!jobId) throw new Error("Satellite job was not created"); const poll = async () => { const result = await blueCarbonApi.satelliteJob(jobId); const job = result.data; if (Number(job.processed || 0) > 0) await refresh(projectId); if (job.status === "complete") { setMessage(`${job.processed} grids processed from Copernicus.`); await refresh(projectId); } else if (job.status === "failed") setMessage(`Satellite processing failed: ${job.error}`); else { setMessage(`Satellite processing ${job.status}… ${job.processed || 0}/${job.total || "?"} grids`); window.setTimeout(poll, 2000); } }; await poll(); } catch (error) { setMessage(error?.response?.data?.message || "Satellite processing could not be started."); } };
 
   const generate = async (boundaryOverride = boundary) => {
+    if (!projectId) {
+      return setMessage("Select a Blue Carbon project first.");
+    }
     if (boundaryOverride.length < 3) {
       return setMessage("Draw at least three points on the map first.");
     }
@@ -360,6 +363,11 @@ export default function BlueCarbonOperations() {
     setSelectedBlock(null);
     setSelectedTile(null);
     setTileHistory(null);
+
+    if (!projectId) {
+      setMessage("Select a Blue Carbon project first.");
+      return;
+    }
 
     try {
       await blueCarbonApi.clearAssignments(projectId);
@@ -503,6 +511,8 @@ export default function BlueCarbonOperations() {
                 <option value={10}>10 × 10 m</option>
                 <option value={30}>30 × 30 m</option>
                 <option value={50}>50 × 50 m</option>
+                <option value={250}>250 × 250 m</option>
+                <option value={500}>500 × 500 m</option>
               </select>
               <small>individual monitoring grid</small>
             </label>
@@ -1153,7 +1163,12 @@ function TileDetails({ tile, history, satelliteHistory = [], assignments = [] })
   const fallbackMetrics = { NDVI: colorTone, EVI: colorTone - 0.08, NDMI: colorTone - 0.13, NDWI: colorTone - 0.18, MNDWI: colorTone - 0.22, NDRE: colorTone - 0.04 };
   const observationDate = tile.satellite_observed_on || "12 Nov 2026";
   const quality = tile.satellite_data_quality || (colorTone > 0.7 ? "High" : colorTone > 0.4 ? "Moderate" : "Needs review");
-  const healthLabel = health === "GREY" ? "No observation" : health.charAt(0) + health.slice(1).toLowerCase();
+  const healthLabel = {
+    "#22c55e": "Green",
+    "#f59e0b": "Amber",
+    "#ef4444": "Red",
+    "#94a3b8": "No observation",
+  }[tileColor] || (health === "GREY" ? "No observation" : health.charAt(0) + health.slice(1).toLowerCase());
   const indicatorValue = (key) => {
     const value = indicators[key]?.mean ?? indicators[key];
     return Number.isFinite(Number(value)) ? Number(value).toFixed(2) : fallbackMetrics[key].toFixed(2);
