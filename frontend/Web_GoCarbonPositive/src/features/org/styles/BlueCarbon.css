@@ -1830,7 +1830,7 @@ body .blue-carbon-page .blue-carbon-card footer {
   bottom: -12%;
   width: 48%;
   height: 92%;
-  background: url('/mangroove.png') center / contain no-repeat;
+  background: url('/blue-carbon/image.png') center / contain no-repeat;
   pointer-events: none;
 }
 .blue-carbon-page > .blue-carbon-hero .blue-carbon-kicker,
@@ -2249,7 +2249,7 @@ body .blue-carbon-page > header.blue-carbon-hero:before {
   opacity: 1;
   animation: none !important;
   transform: none !important;
-  background: url('/mangroove.png') center / contain no-repeat;
+  background: url('/blue-carbon/image.png') center / contain no-repeat;
   pointer-events: none;
 }
 body .blue-carbon-page > header.blue-carbon-hero .blue-carbon-kicker {

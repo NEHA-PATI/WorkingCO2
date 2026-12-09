@@ -14,10 +14,8 @@ import {
   ChevronRight,
   ChevronsRight,
 } from "lucide-react";
-import { ENV } from "@config/env";
+import { orgApiClient } from "@shared/utils/apiClient";
 import "@features/admin/styles/User Management.css";
-
-const ORGANIZATION_API_URL = `${ENV.ORG_SERVICE_URL}/api/organizations`;
 
 const normalizeOrganization = (row) => ({
   org_id: row.org_id,
@@ -53,20 +51,21 @@ export default function OrganizationList() {
   const [editError, setEditError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchOrganizations = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(ORGANIZATION_API_URL);
-        const result = await res.json();
+        const { data: result } = await orgApiClient.get("/api/organizations", {
+          signal: controller.signal,
+        });
 
-        if (!res.ok || !result.success) {
-          throw new Error(result.message || "Failed to fetch organizations");
-        }
+        if (!result?.success) throw new Error(result?.message || "Failed to fetch organizations");
 
         setOrganizations((result.data || []).map(normalizeOrganization));
       } catch (err) {
+        if (controller.signal.aborted) return;
         setError(err.message || "Server error");
       } finally {
         setLoading(false);
@@ -74,6 +73,7 @@ export default function OrganizationList() {
     };
 
     fetchOrganizations();
+    return () => controller.abort();
   }, []);
 
   const filtered = useMemo(() => {
@@ -141,11 +141,10 @@ export default function OrganizationList() {
   const handleOpenView = async (orgId) => {
     try {
       setEditError("");
-      const res = await fetch(`${ORGANIZATION_API_URL}/${orgId}`);
-      const result = await res.json();
+      const { data: result } = await orgApiClient.get(`/api/organizations/${orgId}`);
 
-      if (!res.ok || !result.success) {
-        throw new Error(result.message || "Failed to fetch organization details");
+      if (!result?.success) {
+        throw new Error(result?.message || "Failed to fetch organization details");
       }
 
       setViewOrg(normalizeOrganization(result.data));
@@ -187,15 +186,13 @@ export default function OrganizationList() {
         org_city: viewOrg.org_city,
       };
 
-      const res = await fetch(`${ORGANIZATION_API_URL}/${viewOrg.org_id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await res.json();
+      const { data: result } = await orgApiClient.put(
+        `/api/organizations/${viewOrg.org_id}`,
+        payload,
+      );
 
-      if (!res.ok || !result.success) {
-        throw new Error(result.message || "Failed to update organization");
+      if (!result?.success) {
+        throw new Error(result?.message || "Failed to update organization");
       }
 
       const updated = normalizeOrganization(result.data);

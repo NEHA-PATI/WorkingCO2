@@ -8,6 +8,7 @@ import LoadingPopup from "@shared/components/LoadingPopup";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
 import useModalAccessibility from "@shared/hooks/useModalAccessibility";
+import { authApiClient } from "@shared/utils/apiClient";
 
 const Login = ({ onClose, onSwitchToSignup }) => {
   // API_URL is the service origin; route prefixes are added below.
@@ -334,21 +335,12 @@ const Login = ({ onClose, onSwitchToSignup }) => {
     setErrors({});
 
     try {
-      const response = await fetch(`${API_URL}/api/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const response = await authApiClient.post("/auth/login", {
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
-        }),
+        
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        fireToast("AUTH.LOGIN_ERROR", "error");
-        return;
-      }
+      const data = response.data;
 
       if (!data.data?.user || !data.data?.token) {
         fireToast("AUTH.LOGIN_ERROR", "error");

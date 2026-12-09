@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import evService from "@shared/utils/services/evService";
 import solarService from "@shared/utils/services/solarService";
 import treeService from "@shared/utils/services/treeService";
 import { toast as toastify } from "react-toastify";
+import { getStoredUserId } from "@shared/utils/authStorage";
 import "@shared/ui/styles/popupform.css";
 import useAuth from "@contexts/AuthContext";
 import { isSuccessfulResponse } from "@shared/utils/responseUtils";
@@ -21,8 +22,11 @@ const PopupForms = ({
   setSolarCount,
 }) => {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
-  const { user } = useAuth();
-  const userId = user?.u_id;
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
 
   // State for forms
   const [evData, setEVData] = useState({
@@ -58,7 +62,8 @@ const PopupForms = ({
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToast({ show: false, message: "", type: "" });
     }, 3000);
   };
@@ -67,7 +72,7 @@ const PopupForms = ({
   const handleEVSubmit = async (e) => {
     e.preventDefault();
 
-    const U_ID = userId;
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User not logged in or invalid session", "error");
@@ -135,7 +140,7 @@ const PopupForms = ({
   const handleSolarSubmit = async (e) => {
     e.preventDefault();
 
-    const U_ID = userId;
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User not logged in", "error");
@@ -210,7 +215,7 @@ const PopupForms = ({
   const handleTreeSubmit = async (e) => {
     e.preventDefault();
 
-    const U_ID = userId;
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User ID not found. Please login again.", "error");

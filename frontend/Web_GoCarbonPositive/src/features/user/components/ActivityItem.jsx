@@ -3,7 +3,7 @@ import "@features/user/styles/ActivityItem.css";
 
 const ActivityItem = ({ titleIcon, title, detail, time, credits, imageUrl, type }) => {
   return (
-    <div className="activity-item" data-type={type}>
+    <div className="activity-item ud-recent-activity-item" data-type={type}>
       {/* Header */}
       <div className="activity-header">
         <div className="activity-title-wrapper">

@@ -144,7 +144,7 @@
   font-weight: 600;
   font-size: 13px;
 }
-.tag.active, .tag.Active, .tag["Active"] { background: #e8faf0; color: #116530; }
+.tag.active, .tag.Active { background: #e8faf0; color: #116530; }
 .tag.draft, .tag.Draft { background: #fff7e6; color: #975a00; }
 .tag.closed, .tag.Closed { background: #ffecec; color: #a11; }
 .tag.pending { background: #fff7e6; color: #975a00; }

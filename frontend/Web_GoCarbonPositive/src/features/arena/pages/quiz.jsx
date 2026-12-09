@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import "../styles/quiz.css";
 import arenaApi, { getArenaUserId } from '@features/arena/services/arenaApi';
-import { ENV } from '@config/env';
 import { useCountdown } from '@features/arena/hooks/useCountdown';
 import { 
   FaBook, 
@@ -59,6 +58,11 @@ const GreenTechQuiz = () => {
   const [timeLeft, setTimeLeft] = useState(20);
   const [quizCompleted, setQuizCompleted] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const confettiTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+  }, []);
 
 const [questions, setQuestions] = useState([]);
 const [loading, setLoading] = useState(true);
@@ -129,13 +133,7 @@ useEffect(() => {
 useEffect(() => {
   const fetchQuestions = async () => {
     try {
-      const res = await fetch(`${ENV.REWARD_SERVICE_URL}/api/v1/quiz/questions`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`
-        }
-      });
-
-      const data = await res.json();
+      const data = await arenaApi.getQuizQuestions();
 
       if (data.success) {
         // Convert backend format to frontend format
@@ -216,22 +214,14 @@ useEffect(() => {
       })
     );
 
-    const res = await fetch(`${ENV.REWARD_SERVICE_URL}/api/v1/quiz/submit`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`
-      },
-      body: JSON.stringify(formattedAnswers)
-    });
-
-    const data = await res.json();
+    const data = await arenaApi.submitQuiz(formattedAnswers);
 
     if (data.success) {
       setBackendResult(data.data);
       setQuizCompleted(true);
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
+      if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+      confettiTimerRef.current = setTimeout(() => setShowConfetti(false), 5000);
     }
 
   } catch (err) {

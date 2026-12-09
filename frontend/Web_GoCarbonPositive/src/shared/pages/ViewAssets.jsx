@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 import { GiTreeGrowth } from "react-icons/gi";
 import { PiSolarPanelLight } from "react-icons/pi";
 import { MdElectricBolt } from "react-icons/md";
-import useAuth from "@contexts/AuthContext";
+import { getStoredUserId } from "@shared/utils/authStorage";
 
 const ViewAssets = () => {
   const [evList, setEvList] = useState([]);
@@ -26,8 +26,7 @@ const ViewAssets = () => {
   const [assetStatuses, setAssetStatuses] = useState({});
   const [loading, setLoading] = useState(true);
 
-  const { user, authLoading } = useAuth();
-  const userId = user?.u_id;
+  const userId = getStoredUserId();
 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
@@ -47,15 +46,12 @@ const ViewAssets = () => {
   };
 
   useEffect(() => {
-    if (authLoading) return;
     if (!userId) {
       setLoading(false);
       return;
     }
-    const controller = new AbortController();
-    fetchAllData(controller.signal);
-    return () => controller.abort();
-  }, [authLoading, userId]);
+    fetchAllData();
+  }, [userId]);
 
   const fetchAllData = async (signal) => {
     try {
@@ -67,12 +63,6 @@ const ViewAssets = () => {
         treeService.getAllTrees(userId, { signal }).catch(() => ({ data: [] })),
         assetService.getAllAssetStatuses(userId, { signal }).catch(() => ({})),
       ]);
-
-      if (signal?.aborted) return;
-
-      console.log("✅ EV Data:", evData);
-      console.log("✅ Solar Data:", solarData);
-      console.log("✅ Tree Data:", treeData);
 
       // ✅ Debug: Check exact structure of first solar panel
       if (solarData.data && solarData.data.length > 0) {

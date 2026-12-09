@@ -13,7 +13,7 @@ import {
   ChevronsRight,
 } from "lucide-react"
 import "@features/admin/styles/User Management.css"
-import { ENV } from "@config/env"
+import { adminApiClient } from "@shared/utils/apiClient"
 
 // Helper functions outside component (Allowed)
 function getInitials(name) {
@@ -35,15 +35,18 @@ export default function UserManagementPage() {
   const [rowsPerPage, setRowsPerPage] = useState(10)
 
   useEffect(() => {
+    const controller = new AbortController()
     const fetchUsers = async () => {
       try {
-        const res = await fetch(`${ENV.ADMIN_API_URL}/users`)
-        const result = await res.json()
+        const { data: result } = await adminApiClient.get("/users", {
+          signal: controller.signal,
+        })
 
         if (result.success) {
           setUsers(result.data)
         }
       } catch (err) {
+        if (controller.signal.aborted) return
         setError("Server error")
       } finally {
         setLoading(false)
@@ -51,6 +54,7 @@ export default function UserManagementPage() {
     }
 
     fetchUsers()
+    return () => controller.abort()
   }, [])
 
   // 🔥 ALL HOOKS BEFORE RETURNS

@@ -20,9 +20,7 @@ import {
   FaUserTie,
 } from "react-icons/fa";
 import "@features/admin/styles/orgrequest.css";
-import { ENV } from "@config/env";
-
-const ORGRQ_API_BASE_URL = ENV.ADMIN_API_URL;
+import { adminApiClient } from "@shared/utils/apiClient";
 
 const normalizeStatus = (rawStatus = "") => {
   const value = String(rawStatus).trim().toLowerCase();
@@ -76,15 +74,17 @@ export default function OrgRequest() {
   const [orgrqActionError, setOrgrqActionError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchOrgRequests = async () => {
       try {
         setOrgrqLoading(true);
         setOrgrqError("");
 
-        const response = await fetch(`${ORGRQ_API_BASE_URL}/org-requests`);
-        const result = await response.json();
+        const { data: result } = await adminApiClient.get("/org-requests", {
+          signal: controller.signal,
+        });
 
-        if (!response.ok || !result.success) {
+        if (!result?.success) {
           throw new Error(result.message || "Failed to fetch organization requests");
         }
 
@@ -94,6 +94,7 @@ export default function OrgRequest() {
 
         setOrgrqRows(rows);
       } catch (error) {
+        if (controller.signal.aborted) return;
         setOrgrqError(error.message || "Failed to fetch organization requests");
       } finally {
         setOrgrqLoading(false);
@@ -101,6 +102,7 @@ export default function OrgRequest() {
     };
 
     fetchOrgRequests();
+    return () => controller.abort();
   }, []);
 
   const updateRowStatus = (orgRequestId, nextStatus) => {
@@ -148,21 +150,11 @@ export default function OrgRequest() {
       setOrgrqActionLoading(true);
       setOrgrqActionError("");
 
-      const response = await fetch(
-        `${ORGRQ_API_BASE_URL}/admin/approve-organization`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            org_request_id: orgrqApproveModal.id,
-            email,
-            password,
-          }),
-        }
+      const { data: result } = await adminApiClient.post(
+        "/admin/approve-organization",
+        { org_request_id: orgrqApproveModal.id, email, password },
       );
-
-      const result = await response.json();
-      if (!response.ok || !result.success) {
+      if (!result?.success) {
         throw new Error(result.message || "Failed to approve organization.");
       }
 
@@ -188,20 +180,11 @@ export default function OrgRequest() {
       setOrgrqActionLoading(true);
       setOrgrqActionError("");
 
-      const response = await fetch(
-        `${ORGRQ_API_BASE_URL}/admin/reject-organization`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            org_request_id: orgrqRejectModal.id,
-            reason,
-          }),
-        }
+      const { data: result } = await adminApiClient.post(
+        "/admin/reject-organization",
+        { org_request_id: orgrqRejectModal.id, reason },
       );
-
-      const result = await response.json();
-      if (!response.ok || !result.success) {
+      if (!result?.success) {
         throw new Error(result.message || "Failed to reject request.");
       }
 

@@ -1,49 +1,47 @@
-import React, { Suspense } from "react";
+import React, { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import useAuth from "@contexts/AuthContext";
-import BaseLayout from "@layouts/BaseLayout";
-import UserLayout from "@layouts/UserLayout";
-import OrgLayout from "@layouts/OrgLayout";
-import AdminLayout from "@layouts/AdminLayout";
+const BaseLayout = lazy(() => import("@layouts/BaseLayout"));
+const UserLayout = lazy(() => import("@layouts/UserLayout"));
+const OrgLayout = lazy(() => import("@layouts/OrgLayout"));
+const AdminLayout = lazy(() => import("@layouts/AdminLayout"));
 import { ORG_DEFAULT_TAB_ID, ORG_TAB_CONFIG } from "@config/orgTabConfig";
 import ProtectedRoute from "@shared/components/ProtectedRoute";
-import PrivacyPolicy from "@shared/components/Privacy";
-import TermsAndConditions from "@shared/components/TermsAndConditions";
-
-import Home from "@features/user/pages/Home";
-import HomeUser from "@features/user/pages/HomeUser";
-import HomeOrganisation from "@features/user/pages/HomeOrganisation";
-import LearnMore from "@features/user/pages/LearnMore";
-import About from "@features/user/pages/about";
-import Community from "@features/user/pages/community";
-import Contact from "@features/user/pages/contact";
-import CaseStudy from "@features/user/pages/CaseStudy";
-import Internship from "@features/user/pages/Internship";
-import IndustrialSolutions from "@features/user/pages/Industrial";
-import Faq from "@features/user/pages/FAQ";
+const PrivacyPolicy = lazy(() => import("@shared/components/Privacy"));
+const TermsAndConditions = lazy(() => import("@shared/components/TermsAndConditions"));
+const Home = lazy(() => import("@features/user/pages/Home"));
+const HomeUser = lazy(() => import("@features/user/pages/HomeUser"));
+const HomeOrganisation = lazy(() => import("@features/user/pages/HomeOrganisation"));
+const Engage = lazy(() => import("@features/user/pages/engage"));
+const LearnMore = lazy(() => import("@features/user/pages/LearnMore"));
+const About = lazy(() => import("@features/user/pages/about"));
+const Community = lazy(() => import("@features/user/pages/community"));
+const Contact = lazy(() => import("@features/user/pages/contact"));
+const CaseStudy = lazy(() => import("@features/user/pages/CaseStudy"));
+const Internship = lazy(() => import("@features/user/pages/Internship"));
+const IndustrialSolutions = lazy(() => import("@features/user/pages/Industrial"));
+const Faq = lazy(() => import("@features/user/pages/FAQ"));
 import NotFoundAnimation from "@features/user/pages/NotFoundAnimation";
-import UserDashboard from "@features/user/pages/userDashboard";
-import UserProfile from "@features/user/components/UserProfile";
-
-import Login from "@features/auth/pages/Login";
-import Signup from "@features/auth/pages/Signup";
-import ForgotPassword from "@features/auth/pages/ForgotPassword";
-import ResetPassword from "@features/auth/pages/ResetPassword";
-import JoinOrganisation from "@features/auth/pages/JoinOrganisation";
-import OAuthSuccess from "@features/auth/pages/OAuthSuccess";
-
-import Blog from "@features/blog/pages/blog";
-import BlogDetailPage from "@features/blog/pages/blog-detail";
-import Careers from "@features/careers/pages/Careers";
-import MyCarbonFootprint from "@features/calculator/pages/MyCarbonFootprint";
-import MarketplacePage from "@features/marketplace1/pages/MarketplacePage";
-import ListingDetailPage from "@features/marketplace1/pages/ListingDetailPage";
-import MarketplaceBrowsePage from "@features/marketplace1/pages/MarketplaceBrowsePage";
-import MarketplaceCheckoutPage from "@features/marketplace1/pages/MarketplaceCheckoutPage";
-import MarketplaceSellPage from "@features/marketplace1/pages/MarketplaceSellPage";
-import MarketplaceCreateListingPage from "@features/marketplace1/pages/MarketplaceCreateListingPage";
-import MarketplacePortfolioPage from "@features/marketplace1/pages/MarketplacePortfolioPage";
-import MarketplaceMethodologyPage from "@features/marketplace1/pages/MarketplaceMethodologyPage";
+const UserDashboard = lazy(() => import("@features/user/pages/userDashboard"));
+const UserProfile = lazy(() => import("@features/user/components/UserProfile"));
+const Login = lazy(() => import("@features/auth/pages/Login"));
+const Signup = lazy(() => import("@features/auth/pages/Signup"));
+const ForgotPassword = lazy(() => import("@features/auth/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@features/auth/pages/ResetPassword"));
+const JoinOrganisation = lazy(() => import("@features/auth/pages/JoinOrganisation"));
+const OAuthSuccess = lazy(() => import("@features/auth/pages/OAuthSuccess"));
+const Blog = lazy(() => import("@features/blog/pages/blog"));
+const BlogDetailPage = lazy(() => import("@features/blog/pages/blog-detail"));
+const Careers = lazy(() => import("@features/careers/pages/Careers"));
+const MyCarbonFootprint = lazy(() => import("@features/calculator/pages/MyCarbonFootprint"));
+const MarketplacePage = lazy(() => import("@features/marketplace1/pages/MarketplacePage"));
+const ListingDetailPage = lazy(() => import("@features/marketplace1/pages/ListingDetailPage"));
+const MarketplaceBrowsePage = lazy(() => import("@features/marketplace1/pages/MarketplaceBrowsePage"));
+const MarketplaceCheckoutPage = lazy(() => import("@features/marketplace1/pages/MarketplaceCheckoutPage"));
+const MarketplaceSellPage = lazy(() => import("@features/marketplace1/pages/MarketplaceSellPage"));
+const MarketplaceCreateListingPage = lazy(() => import("@features/marketplace1/pages/MarketplaceCreateListingPage"));
+const MarketplacePortfolioPage = lazy(() => import("@features/marketplace1/pages/MarketplacePortfolioPage"));
+const MarketplaceMethodologyPage = lazy(() => import("@features/marketplace1/pages/MarketplaceMethodologyPage"));
 
 const LegacyMarketplaceRedirect = () => {
   const location = useLocation();
@@ -56,45 +54,41 @@ const LegacyMarketplaceRedirect = () => {
   );
 };
 
-import ViewAssets from "@shared/pages/ViewAssets";
-import WalletPage from "@shared/pages/wallet";
-import Upload from "@shared/pages/upload";
-
-import ArenaStandalonePage from "@features/arena/pages/arenaStandalone";
-import ArenaRewardsPage from "@features/arena/pages/rewards";
-import ArenaHistoryPage from "@features/arena/pages/history";
-import ArenaLeaderboardPage from "@features/arena/pages/leaderboard";
-import ArenaQuizPage from "@features/arena/pages/quiz";
-
-
+const ViewAssets = lazy(() => import("@shared/pages/ViewAssets"));
+const WalletPage = lazy(() => import("@shared/pages/wallet"));
+const Upload = lazy(() => import("@shared/pages/upload"));
+const ArenaStandalonePage = lazy(() => import("@features/arena/pages/arenaStandalone"));
+const ArenaRewardsPage = lazy(() => import("@features/arena/pages/rewards"));
+const ArenaHistoryPage = lazy(() => import("@features/arena/pages/history"));
+const ArenaLeaderboardPage = lazy(() => import("@features/arena/pages/leaderboard"));
+const ArenaQuizPage = lazy(() => import("@features/arena/pages/quiz"));
 import OrgDashboard, {
   ORG_DASHBOARD_TAB_COMPONENTS,
 } from "@features/org/pages/OrgDashboard";
-import OrgProfile from "@features/org/components/OrgProfile";
-import AddAsset from "@features/org/components/AddAsset";
-import BlueCarbonPage from "@features/org/pages/BlueCarbonPage";
-import BlueCarbonOperations from "@features/org/pages/BlueCarbonOperations";
-import FieldDashboard from "@features/field/pages/FieldDashboard";
-
-const AdminOverview = React.lazy(() => import("@features/admin/pages/Overview"));
-const AdminUsers = React.lazy(() => import("@features/admin/pages/User Management"));
-const AdminSupport = React.lazy(() => import("@features/admin/pages/Support"));
-const AdminSecurity = React.lazy(() => import("@features/admin/pages/Security"));
-const AdminConfiguration = React.lazy(() => import("@features/admin/pages/Configuration"));
-const AdminAnalytics = React.lazy(() => import("@features/admin/pages/Analytics"));
-const AdminCareerManagement = React.lazy(() => import("@features/admin/pages/CareerManagement"));
-const AdminCaseStudyManagement = React.lazy(() => import("@features/admin/pages/CaseStudyManagement"));
-const AdminReports = React.lazy(() => import("@features/admin/pages/Reports"));
-const AdminMRVManagement = React.lazy(() => import("@features/admin/pages/MRVManagement"));
-const AdminAssetManagement = React.lazy(() => import("@features/admin/pages/AssetManagement"));
-const AdminContestManagement = React.lazy(() => import("@features/admin/pages/ContestManagement"));
-const AdminOrganizationManagement = React.lazy(() => import("@features/admin/pages/OrganizationManagement"));
-const AdminOrgRequest = React.lazy(() => import("@features/admin/pages/OrgRequest"));
-const AdminOrganizationList = React.lazy(() => import("@features/admin/pages/OrganizationList"));
-const AdminUserCard = React.lazy(() => import("@features/admin/pages/UserCard"));
-const AdminProfile = React.lazy(() => import("@features/admin/components/AdminProfile"));
-const BlueCarbonAdmin = React.lazy(() => import("@features/admin/pages/BlueCarbonAdmin"));
-const BlueCarbonEvidenceReview = React.lazy(() => import("@features/admin/pages/BlueCarbonEvidenceReview"));
+const OrgProfile = lazy(() => import("@features/org/components/OrgProfile"));
+const AddAsset = lazy(() => import("@features/org/components/AddAsset"));
+const BlueCarbonPage = lazy(() => import("@features/org/pages/BlueCarbonPage"));
+const BlueCarbonOperations = lazy(() => import("@features/org/pages/BlueCarbonOperations"));
+const FieldDashboard = lazy(() => import("@features/field/pages/FieldDashboard"));
+const AdminOverview = lazy(() => import("@features/admin/pages/Overview"));
+const AdminUsers = lazy(() => import("@features/admin/pages/User Management"));
+const AdminSupport = lazy(() => import("@features/admin/pages/Support"));
+const AdminSecurity = lazy(() => import("@features/admin/pages/Security"));
+const AdminConfiguration = lazy(() => import("@features/admin/pages/Configuration"));
+const AdminAnalytics = lazy(() => import("@features/admin/pages/Analytics"));
+const AdminCareerManagement = lazy(() => import("@features/admin/pages/CareerManagement"));
+const AdminCaseStudyManagement = lazy(() => import("@features/admin/pages/CaseStudyManagement"));
+const AdminReports = lazy(() => import("@features/admin/pages/Reports"));
+const AdminMRVManagement = lazy(() => import("@features/admin/pages/MRVManagement"));
+const AdminAssetManagement = lazy(() => import("@features/admin/pages/AssetManagement"));
+const AdminContestManagement = lazy(() => import("@features/admin/pages/ContestManagement"));
+const AdminOrganizationManagement = lazy(() => import("@features/admin/pages/OrganizationManagement"));
+const AdminOrgRequest = lazy(() => import("@features/admin/pages/OrgRequest"));
+const AdminOrganizationList = lazy(() => import("@features/admin/pages/OrganizationList"));
+const AdminUserCard = lazy(() => import("@features/admin/pages/UserCard"));
+const AdminProfile = lazy(() => import("@features/admin/components/AdminProfile"));
+const BlueCarbonAdmin = lazy(() => import("@features/admin/pages/BlueCarbonAdmin"));
+const BlueCarbonEvidenceReview = lazy(() => import("@features/admin/pages/BlueCarbonEvidenceReview"));
 
 const RoleProfilePage = () => {
   const { role, authLoading } = useAuth();
@@ -112,10 +106,32 @@ const getOrgTabElement = (tabId) => {
   return Component ? <Component /> : null;
 };
 
+class RouteChunkErrorBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" style={{ padding: 32, textAlign: "center" }}>
+        <h2>Page failed to load</h2>
+        <p>The latest version of this page could not be downloaded.</p>
+        <button type="button" onClick={() => window.location.reload()}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+}
+
 const AppRoutes = () => {
   return (
-    <Suspense fallback={<div style={{ padding: "2rem", textAlign: "center" }}>Loading…</div>}>
-      <Routes>
+    <RouteChunkErrorBoundary>
+      <Suspense fallback={<div className="route-loading" role="status">Loading…</div>}>
+        <Routes>
       <Route
         path="/arena"
         element={
@@ -297,6 +313,7 @@ const AppRoutes = () => {
         <Route path="/" element={<Home />} />
         <Route path="/experience/user" element={<HomeUser />} />
         <Route path="/experience/organisation" element={<HomeOrganisation />} />
+        <Route path="/engage" element={<Engage />} />
         <Route path="/learn-more" element={<LearnMore />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
@@ -473,10 +490,11 @@ const AppRoutes = () => {
         <Route path="/organization/dashboard" element={<Navigate to="/org/dashboard" replace />} />
         <Route path="/orgDashboard" element={<Navigate to="/org/dashboard" replace />} />
         <Route path="/userDashboard" element={<Navigate to="/user/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundAnimation />} />
       </Route>
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </RouteChunkErrorBoundary>
   );
 };
 

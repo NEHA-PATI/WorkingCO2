@@ -30,6 +30,32 @@ export default defineConfig(() => ({
   optimizeDeps: {
     include: ["buffer", "process"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+
+          if (/[\\/]react(?:-dom)?[\\/]/.test(id) || id.includes("scheduler")) {
+            return "react-vendor";
+          }
+          if (/[\\/](leaflet|react-leaflet)[\\/]/.test(id)) {
+            return "maps-vendor";
+          }
+          if (/[\\/](chart\.js|react-chartjs-2|recharts)[\\/]/.test(id)) {
+            return "charts-vendor";
+          }
+          if (/[\\/](three|ethers|ox|@web3auth|@walletconnect)[\\/]/.test(id)) {
+            return "web3-vendor";
+          }
+          if (/[\\/](framer-motion|lucide-react|react-icons|react-toastify|sonner)[\\/]/.test(id)) {
+            return "ui-vendor";
+          }
+          return "vendor";
+        },
+      },
+    },
+  },
   // These proxies make same-origin route bases usable during local
   // development when a local .env does not provide an absolute service URL.
   server: {

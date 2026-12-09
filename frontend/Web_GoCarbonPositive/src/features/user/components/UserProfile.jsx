@@ -6,6 +6,8 @@ import "@features/user/styles/UserProfile.css";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
 import { readStoredJson } from "@shared/utils/safeStorage";
+import { profileApiClient } from "@shared/utils/apiClient";
+import { getStoredUserId } from "@shared/utils/authStorage";
 
 const UserProfile = () => {
   const navigate = useNavigate();
@@ -193,8 +195,7 @@ const UserProfile = () => {
 
 
   const handleSubmit = async () => {
-    const storedUser = readStoredJson("authUser");
-    const u_id = storedUser?.u_id ?? null;
+    const u_id = getStoredUserId();
 
     if (!u_id) {
       fireToast("API.UNAUTHORIZED", "error");
@@ -224,24 +225,9 @@ const UserProfile = () => {
     };
 
     try {
-      const res = await fetch(
-        `${ENV.PROFILE_API_URL}/profiles/complete`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-user-id": u_id,
-          },
-          body: JSON.stringify(payload),
-        }
-      );
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        fireToast("PROFILE.SAVE_FAILED", "error");
-        return;
-      }
+      await profileApiClient.post("/profiles/complete", payload, {
+        headers: { "x-user-id": u_id },
+      });
 
       fireToast("PROFILE.SAVE_SUCCESS", "success");
       setIsEditing(false);
@@ -254,8 +240,7 @@ const UserProfile = () => {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const storedUser = readStoredJson("authUser");
-      const u_id = storedUser?.u_id ?? null;
+      const u_id = getStoredUserId();
 
       console.log("🔍 UserProfile localStorage snapshot:", {
         authUser: localStorage.getItem("authUser"),
@@ -270,20 +255,15 @@ const UserProfile = () => {
       }
 
       try {
-        const res = await fetch(
-          `${ENV.PROFILE_API_URL}/profiles/complete`,
-          {
-            headers: { "x-user-id": u_id },
-          }
-        );
+        const { data } = await profileApiClient.get("/profiles/complete", {
+          headers: { "x-user-id": u_id },
+        });
 
-        if (!res.ok) {
+        if (!data) {
           // ❗ profile nahi mila → form
           setIsEditing(true);
           return;
         }
-
-        const data = await res.json();
 
         if (data?.profile) {
           setFormData({

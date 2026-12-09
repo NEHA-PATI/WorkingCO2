@@ -67,6 +67,16 @@ export const AuthProvider = ({ children }) => {
       window.removeEventListener("auth:session-expired", clearSession);
   }, [clearSession]);
 
+  useEffect(() => {
+    const handleForcedLogout = () => {
+      setUser(null);
+      setRole(null);
+      setIsAuthenticated(false);
+    };
+    window.addEventListener("auth:logout", handleForcedLogout);
+    return () => window.removeEventListener("auth:logout", handleForcedLogout);
+  }, []);
+
   // ✅ NEW: OBJECT-BASED LOGIN (🔥 IMPORTANT)
   const login = ({ token, user }) => {
     if (!token || !user) {

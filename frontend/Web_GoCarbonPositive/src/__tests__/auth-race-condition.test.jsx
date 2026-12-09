@@ -4,6 +4,12 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import useAuth, { AuthProvider } from "@contexts/AuthContext";
 import ProtectedRoute from "@shared/components/ProtectedRoute";
 import Login from "@features/auth/pages/Login";
+import { authApiClient } from "@shared/utils/apiClient";
+
+vi.mock("@shared/utils/apiClient", async () => {
+  const actual = await vi.importActual("@shared/utils/apiClient");
+  return { ...actual, authApiClient: { post: vi.fn() } };
+});
 
 const mockNavigate = vi.hoisted(() => vi.fn());
 
@@ -39,24 +45,10 @@ describe('Auth Race Condition Fix', () => {
   describe('Login Flow', () => {
     it('should use authToken and authUser keys after login', async () => {
       // Mock successful login API response
-      globalThis.fetch = vi.fn(() =>
-        Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              data: {
-                token: 'test-jwt-token',
-                user: {
-                  u_id: 'USR_001',
-                  email: 'test@example.com',
-                  role_name: 'USER',
-                  status: 'active',
-                  verified: true,
-                },
-              },
-            }),
-        })
-      );
+      authApiClient.post.mockResolvedValue({ data: { data: {
+        token: 'test-jwt-token',
+        user: { u_id: 'USR_001', email: 'test@example.com', role_name: 'USER', status: 'active', verified: true },
+      } } });
 
       render(
         <BrowserRouter>
@@ -209,7 +201,7 @@ describe('Auth Race Condition Fix', () => {
       );
 
       await waitFor(() => {
-        expect(mockNavigate).toHaveBeenCalledWith('/');
+        expect(mockNavigate).toHaveBeenCalledWith('/login');
       });
     });
   });

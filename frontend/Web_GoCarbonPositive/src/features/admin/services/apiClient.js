@@ -1,54 +1,27 @@
 import { ENV } from "@config/env";
+import { createApiClient, getApiErrorMessage } from "@shared/utils/apiClient";
 
-const BASE_URL = ENV.REWARD_API_ROOT;
+const client = createApiClient(ENV.REWARD_API_ROOT, "Reward Service");
 
 const apiClient = async ({
   url,
   method = "GET",
   data = null,
   isFormData = false,
+  signal,
 }) => {
-  const token = localStorage.getItem("authToken");
-
-  const headers = {};
-
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  if (!isFormData) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  let response;
-
   try {
-    response = await fetch(`${BASE_URL}${url}`, {
+    const response = await client.request({
+      url,
       method,
-      headers,
-      body: data
-        ? isFormData
-          ? data
-          : JSON.stringify(data)
-        : null,
+      data,
+      signal,
+      headers: isFormData ? {} : { "Content-Type": "application/json" },
     });
-  } catch (err) {
-    throw new Error("Network error: Unable to reach server");
+    return response.data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Unable to reach server"));
   }
-
-  let result;
-
-  try {
-    result = await response.json();
-  } catch (err) {
-    throw new Error("Server did not return valid JSON");
-  }
-
-  if (!response.ok) {
-    throw new Error(result?.message || "API error");
-  }
-
-  return result;
 };
 
 export default apiClient;

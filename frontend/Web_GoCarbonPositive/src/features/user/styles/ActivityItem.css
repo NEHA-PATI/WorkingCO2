@@ -380,3 +380,193 @@
     height: 160px;
   }
 }
+
+/* Recent activity layout: keep every card and metadata row separated. */
+.ud-recent-activity-item {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 144px;
+  margin: 0;
+  padding: 18px 20px 14px;
+  overflow: visible;
+}
+
+.ud-recent-activity-item .activity-header {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.ud-recent-activity-item .activity-title-wrapper {
+  gap: 12px;
+}
+
+.ud-recent-activity-item .activity-icon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid currentColor;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.12);
+}
+
+.ud-recent-activity-item[data-type="EV"] .activity-icon {
+  color: #2563eb;
+}
+
+.ud-recent-activity-item[data-type="Solar"] .activity-icon {
+  color: #f59e0b;
+}
+
+.ud-recent-activity-item[data-type="Tree"] .activity-icon {
+  color: #16a34a;
+}
+
+.ud-recent-activity-item .activity-title-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.ud-recent-activity-item .activity-body {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.ud-recent-activity-item .activity-detail-row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 10px;
+}
+
+.ud-recent-activity-item .activity-detail-item {
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  gap: 7px;
+  line-height: 1.25;
+}
+
+.ud-recent-activity-item .activity-detail-item svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+/* Give every metadata icon its own clear, colorful accent. */
+.ud-recent-activity-item .activity-detail-item:nth-child(1) .ud-detail-icon {
+  color: #2563eb !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .activity-detail-item:nth-child(2) .ud-detail-icon {
+  color: #7c3aed !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .activity-detail-item:nth-child(3) .ud-detail-icon {
+  color: #0891b2 !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .activity-detail-item:nth-child(4) .ud-detail-icon {
+  color: #f59e0b !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .activity-detail-item:nth-child(5) .ud-detail-icon {
+  color: #ef4444 !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .activity-detail-item:nth-child(6) .ud-detail-icon {
+  color: #16a34a !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* The dashboard detail row uses the ud-* class names. */
+.ud-recent-activity-item .ud-activity-detail-row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 10px;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  gap: 7px;
+  line-height: 1.25;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(1) .ud-detail-icon {
+  color: #2563eb !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(2) .ud-detail-icon {
+  color: #7c3aed !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(3) .ud-detail-icon {
+  color: #0891b2 !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(4) .ud-detail-icon {
+  color: #f59e0b !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(5) .ud-detail-icon {
+  color: #ef4444 !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-activity-detail-item:nth-child(6) .ud-detail-icon {
+  color: #16a34a !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.ud-recent-activity-item .ud-detail-icon[style*="--activity-icon-color"] {
+  color: var(--activity-icon-color) !important;
+  fill: var(--activity-icon-color) !important;
+  stroke: var(--activity-icon-color) !important;
+}
+
+.ud-recent-activity-item .activity-footer {
+  margin-top: 0;
+  padding-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .ud-recent-activity-item {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .ud-recent-activity-item .activity-header {
+    margin-bottom: 14px;
+  }
+
+  .ud-recent-activity-item .activity-title {
+    font-size: 15px;
+  }
+}

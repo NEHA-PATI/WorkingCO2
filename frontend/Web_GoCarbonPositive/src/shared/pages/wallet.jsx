@@ -7,6 +7,7 @@ import { TOAST_MSG } from "@shared/utils/toastMessages";
 import { Web3Auth } from "@web3auth/modal";
 import { CHAIN_NAMESPACES } from "@web3auth/base";
 import { ethers } from "ethers";
+import { walletApiClient } from "@shared/utils/apiClient";
 
 const WEB3AUTH_CLIENT_ID = String(
   import.meta.env.VITE_WEB3AUTH_CLIENT_ID || "",
@@ -24,6 +25,7 @@ const Wallet = () => {
   const navigate = useNavigate();
   const web3authRef = useRef(null);
   const providerRef = useRef(null);
+  const loaderTimeoutRef = useRef(null);
   const didInitWeb3AuthRef = useRef(false);
   const [mounted, setMounted] = useState(false);
   const [page, setPage] = useState("landing");
@@ -177,13 +179,15 @@ const Wallet = () => {
     setMounted(true);
     return () => {
       if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+      if (loaderTimeoutRef.current) clearTimeout(loaderTimeoutRef.current);
     };
   }, []);
   const startLoadingAndNavigate = (nextPage) => {
     setLoaderText("Your wallet is being prepared...");
     setShowLoader(true);
 
-    setTimeout(() => {
+    if (loaderTimeoutRef.current) clearTimeout(loaderTimeoutRef.current);
+    loaderTimeoutRef.current = setTimeout(() => {
       setShowLoader(false);
       setPage(nextPage);
     }, 4500); // 4.5 sec vibe
@@ -251,10 +255,10 @@ const Wallet = () => {
       const walletAddress = await signer.getAddress();
 
       // 🔹 STEP 1: Get nonce from backend
-      const nonceRes = await fetch(
-        `${import.meta.env.VITE_WALLET_API || (import.meta.env.PROD ? "/wallet" : "http://localhost:5050/wallet")}/nonce?address=${walletAddress}`
-      );
-      const { nonce } = await nonceRes.json();
+      const { data: nonceResponse } = await walletApiClient.get("/nonce", {
+        params: { address: walletAddress },
+      });
+      const { nonce } = nonceResponse;
 
       // 🔹 STEP 2: Sign nonce
       const signature = await signer.signMessage(nonce);
@@ -271,25 +275,14 @@ const Wallet = () => {
       }
 
       // 🔹 STEP 4: Register in backend
-      const registerRes = await fetch(
-        `${import.meta.env.VITE_WALLET_API || (import.meta.env.PROD ? "/wallet" : "http://localhost:5050/wallet")}/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            idToken,
-            walletAddress,
-            signature,
-            nonce,
-          }),
-        }
-      );
+      const { data } = await walletApiClient.post("/register", {
+        idToken,
+        walletAddress,
+        signature,
+        nonce,
+      });
 
-      const data = await registerRes.json();
-
-      if (!registerRes.ok) throw new Error(data.message);
+      if (!data?.token) throw new Error(data?.message || "Wallet registration failed");
 
       localStorage.setItem("walletToken", data.token);
 

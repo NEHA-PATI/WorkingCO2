@@ -6,13 +6,14 @@ import { MdSolarPower } from "react-icons/md";
 import { MdElectricCar } from "react-icons/md";
 
 import PopupForms from "@shared/pages/popupform";
-import axios from "axios";
+import { assetApiClient } from "@shared/utils/apiClient";
 
 const Upload = () => {
   const [activeEVPopup, setActiveEVPopup] = useState(false);
   const [activeTreePopup, setActiveTreePopup] = useState(false);
   const [activeSolarPopup, setActiveSolarPopup] = useState(false);
 
+  const [evList, setEvList] = useState([]);
   const [, setEvCount] = useState(0);
   const [solarCount, setSolarCount] = useState(0);
 
@@ -23,14 +24,11 @@ const Upload = () => {
   // };
   const handleSaveEV = async (formData) => {
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/v1/evmasterdata",
-        formData
-      );
+      const res = await assetApiClient.post("/evmasterdata", formData);
 
-      // eslint-disable-next-line no-undef
-      setEvList((prev) => [...prev, res.data.data]);
-      setEvCount(res.data.evCount);
+      const savedVehicle = res.data?.data || res.data;
+      setEvList((prev) => [...prev, savedVehicle]);
+      setEvCount(res.data?.evCount ?? evList.length + 1);
       setActiveEVPopup(false);
     } catch (error) {
       console.error("Error saving EV:", error);

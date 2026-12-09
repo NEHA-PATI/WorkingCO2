@@ -345,7 +345,7 @@ export const assetAPI = {
   // Create Plantation asset
   createPlantation: async (data) => {
     try {
-      const response = await apiClient.post(`${API_BASE_URL}/plantation`, data);
+      const response = await apiClient.post(`${API_BASE_URL}/plantation/`, data);
       return response.data;
     } catch (error) {
       console.error("Error creating Plantation asset:", error);

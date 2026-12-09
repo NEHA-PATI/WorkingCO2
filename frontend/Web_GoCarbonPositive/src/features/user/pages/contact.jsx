@@ -41,10 +41,10 @@ export default function Contact() {
       message: formData.message,
     };
     try {
-      const res = await contactApiClient.post("/api/contact", payload);
-      const data = res.data;
-      fireToast("CONTACT.MESSAGE_SENT", "success", { id: data.contact_id });
-      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });    } catch (error) {
+      const res = await contactApiClient.post("/contact", payload);
+      fireToast("CONTACT.MESSAGE_SENT", "success");
+      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (error) {
       console.error("CONTACT ERROR:", error);
       fireToast("API.NETWORK", "error");
     } finally {
@@ -80,11 +80,10 @@ export default function Contact() {
         category: queryData.category,
         priority: queryData.priority,
       };
-      const res = await ticketApiClient.post("/api/tickets", payload, {
+      const res = await ticketApiClient.post("/", payload, {
         headers: { "x-user-id": u_id },
       });
-      const data = res.data;
-      fireToast("TICKET.SUBMITTED", "success", { id: data.ticket_id });
+      fireToast("TICKET.SUBMITTED", "success");
       setShowQueryModal(false);
       setQueryData({ subject: "", issue: "", category: "", priority: "" });
     } catch (error) {

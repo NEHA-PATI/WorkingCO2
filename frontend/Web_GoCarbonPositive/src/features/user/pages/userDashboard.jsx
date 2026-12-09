@@ -26,6 +26,7 @@ import solarService from "@shared/utils/services/solarService";
 import treeService from "@shared/utils/services/treeService";
 import { toast } from "react-toastify";
 import Cardsection from "@features/user/components/cardsection";
+import { getStoredUserId } from "@shared/utils/authStorage";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -43,33 +44,43 @@ const UserDashboard = () => {
   const [activityPage, setActivityPage] = useState(1);
   const pageSize = 10;
 
-  const storedUser = readStoredJson("authUser");
-  const userId =
-    storedUser?.u_id || localStorage.getItem("userId") || "USR_SAMPLE_001";
+  const userId = getStoredUserId();
 
   useEffect(() => {
-    fetchAssets();
+    if (!userId) {
+      setLoadingActivity(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetchAssets(controller.signal);
+
+    return () => controller.abort();
   }, [userId]);
 
-  const fetchAssets = async () => {
+  const fetchAssets = async (signal) => {
     try {
       setLoadingActivity(true);
       console.log("Fetching assets for userId:", userId);
 
       const [evData, solarData, treeData] = await Promise.all([
-        evService.getAllEVs(userId).catch((err) => {
+        evService.getAllEVs(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("EV fetch error:", err);
           return { data: [] };
         }),
-        solarService.getAllSolarPanels(userId).catch((err) => {
+        solarService.getAllSolarPanels(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("Solar fetch error:", err);
           return { data: [] };
         }),
-        treeService.getAllTrees(userId).catch((err) => {
+        treeService.getAllTrees(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("Tree fetch error:", err);
           return { data: [] };
         }),
       ]);
+
+      if (signal.aborted) return;
 
       const evs = evData.data || [];
       const solars = solarData.data || [];
@@ -446,23 +457,23 @@ const UserDashboard = () => {
                   detailText = (
                     <div className="ud-activity-detail-row">
                       <span className="ud-activity-detail-item">
-                        <FaIndustry className="ud-detail-icon" />
+                        <FaIndustry className="ud-detail-icon" style={{ "--activity-icon-color": "#2563eb" }} />
                         {item.detail} {item.model}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <MdCategory className="ud-detail-icon" />
+                        <MdCategory className="ud-detail-icon" style={{ "--activity-icon-color": "#7c3aed" }} />
                         {item.category}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaCalendarAlt className="ud-detail-icon" />
+                        <FaCalendarAlt className="ud-detail-icon" style={{ "--activity-icon-color": "#0891b2" }} />
                         {item.year}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaBolt className="ud-detail-icon" />
+                        <FaBolt className="ud-detail-icon" style={{ "--activity-icon-color": "#f59e0b" }} />
                         {item.range}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaTachometerAlt className="ud-detail-icon" />
+                        <FaTachometerAlt className="ud-detail-icon" style={{ "--activity-icon-color": "#ef4444" }} />
                         {item.topSpeed}
                       </span>
                     </div>
@@ -478,23 +489,23 @@ const UserDashboard = () => {
                   detailText = (
                     <div className="ud-activity-detail-row">
                       <span className="ud-activity-detail-item">
-                        <FaMicrochip className="ud-detail-icon" />
+                        <FaMicrochip className="ud-detail-icon" style={{ "--activity-icon-color": "#8b5cf6" }} />
                         {item.detail}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaSolarPanel className="ud-detail-icon" />
+                        <FaSolarPanel className="ud-detail-icon" style={{ "--activity-icon-color": "#0ea5e9" }} />
                         {item.panelType}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaCalendarAlt className="ud-detail-icon" />
+                        <FaCalendarAlt className="ud-detail-icon" style={{ "--activity-icon-color": "#eab308" }} />
                         {item.year}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <BsLightningChargeFill className="ud-detail-icon" />
+                        <BsLightningChargeFill className="ud-detail-icon" style={{ "--activity-icon-color": "#f97316" }} />
                         {item.generation}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <IoMdFlash className="ud-detail-icon" />
+                        <IoMdFlash className="ud-detail-icon" style={{ "--activity-icon-color": "#dc2626" }} />
                         {item.capacity}
                       </span>
                     </div>
@@ -510,27 +521,27 @@ const UserDashboard = () => {
                   detailText = (
                     <div className="ud-activity-detail-row">
                       <span className="ud-activity-detail-item">
-                        <GiTreeBranch className="ud-detail-icon" />
+                        <GiTreeBranch className="ud-detail-icon" style={{ "--activity-icon-color": "#16a34a" }} />
                         {item.treename}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <MdScience className="ud-detail-icon" />
+                        <MdScience className="ud-detail-icon" style={{ "--activity-icon-color": "#7c3aed" }} />
                         {item.scientificname}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaLeaf className="ud-detail-icon" />
+                        <FaLeaf className="ud-detail-icon" style={{ "--activity-icon-color": "#0f766e" }} />
                         {item.treeType}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaCalendarAlt className="ud-detail-icon" />
+                        <FaCalendarAlt className="ud-detail-icon" style={{ "--activity-icon-color": "#f59e0b" }} />
                         {item.plantingdate}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaMapMarkerAlt className="ud-detail-icon" />
+                        <FaMapMarkerAlt className="ud-detail-icon" style={{ "--activity-icon-color": "#e11d48" }} />
                         {item.location}
                       </span>
                       <span className="ud-activity-detail-item">
-                        <FaRuler className="ud-detail-icon" />
+                        <FaRuler className="ud-detail-icon" style={{ "--activity-icon-color": "#2563eb" }} />
                         {item.height}
                       </span>
                     </div>

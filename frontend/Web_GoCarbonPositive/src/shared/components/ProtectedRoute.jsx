@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "@contexts/AuthContext";
 import { isActiveUser, normalizeRole } from "@shared/utils/authUtils";
+import { getDashboardRoute } from "@config/roleRoutes";
 
 /**
  * ProtectedRoute Component

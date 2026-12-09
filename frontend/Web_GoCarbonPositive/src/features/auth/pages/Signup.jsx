@@ -7,6 +7,7 @@ import LoadingPopup from "@shared/components/LoadingPopup";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
 import useModalAccessibility from "@shared/hooks/useModalAccessibility";
+import { authApiClient } from "@shared/utils/apiClient";
 
 
 const Signup = ({ onClose, onSwitchToLogin }) => {
@@ -400,26 +401,13 @@ const { login } = useAuth();
   setError({});
 
   try {
-    const response = await fetch(`${API_URL}/api/v1/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const response = await authApiClient.post("/auth/register", {
         username: formData.fullName.trim(),
         email: formData.email.toLowerCase().trim(),
         password: formData.password,
-      }),
+      
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        fireToast("REGISTER.TOO_MANY", "error");
-      } else {
-        fireToast("REGISTER.FAILED", "error");
-      }
-      return;
-    }
+    const data = response.data;
 
     // ✅ SUCCESS CASE
     setTempEmail(formData.email.toLowerCase().trim());
@@ -449,21 +437,11 @@ const { login } = useAuth();
     setError({});
 
     try {
-      const response = await fetch(`${API_URL}/api/v1/auth/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await authApiClient.post("/auth/verify", {
           otp: otp.trim(),
           tempToken, // 🔥 ONLY THESE TWO
-        }),
       });
 
-
-      if (!response.ok) {
-       fireToast("OTP.FAILED", "error");
-
-        return;
-      }
 
       fireToast("OTP.VERIFIED", "success");
 
@@ -506,21 +484,11 @@ const { login } = useAuth();
     setError({});
 
     try {
-      const response = await fetch(`${API_URL}/api/v1/auth/resend-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const response = await authApiClient.post("/auth/resend-otp", {
           tempToken, // 🔥 ONLY THIS
-        }),
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-       fireToast("OTP.RESEND_FAILED", "error");
-
-        return;
-      }
+      const data = response.data;
 
       // 🔥 VERY IMPORTANT — replace old token
       setTempToken(data.data?.tempToken);

@@ -43,7 +43,9 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    // The frontend client attaches this correlation ID to every request.
+    // It must be listed here so the browser's preflight accepts the login call.
+    allowedHeaders: ["Content-Type", "Authorization", "X-Request-ID"],
   })
 );
 

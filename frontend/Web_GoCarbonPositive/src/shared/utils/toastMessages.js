@@ -56,13 +56,13 @@ export const TOAST_MSG = {
   },
 
   CONTACT: {
-    MESSAGE_SENT: "Message sent successfully. Reference: {id}.",
+    MESSAGE_SENT: "Message sent successfully.",
     MESSAGE_FAILED: "Could not send your message. Please try again.",
     LOGIN_REQUIRED: "Please sign in to raise a support query.",
   },
 
   TICKET: {
-    SUBMITTED: "Your support query has been submitted. Ticket ID: {id}.",
+    SUBMITTED: "Your support query has been submitted.",
     SUBMIT_FAILED: "Could not submit your query. Please try again.",
   },
 

@@ -36,9 +36,12 @@ const Cardsection = ({
   const [location, setLocation] = useState("");
 
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
     if (!navigator.geolocation) {
       setWeatherError(true);
-      return;
+      return () => controller.abort();
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -47,9 +50,11 @@ const Cardsection = ({
 
         try {
           const res = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`
+            `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`,
+            { signal: controller.signal }
           );
 
+          if (!active) return;
           if (!res.ok) {
             setWeatherError(true);
             return;
@@ -57,18 +62,24 @@ const Cardsection = ({
 
           const data = await res.json();
 
+          if (!active) return;
           setWeather({
             temp: data.main.temp,
             condition: data.weather[0].main,
             clouds: data.clouds?.all ?? 0,
           });
           setLocation(`${data.name}, ${data.sys.country}`);
-        } catch {
-          setWeatherError(true);
+        } catch (error) {
+          if (active && error.name !== "AbortError") setWeatherError(true);
         }
       },
-      () => setWeatherError(true)
+      () => { if (active) setWeatherError(true); }
     );
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   const solarMessage = () => {

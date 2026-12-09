@@ -325,7 +325,14 @@
   max-height: 450px;
   overflow-y: auto;
   padding-right: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   -webkit-overflow-scrolling: touch;
+}
+
+.ud-activity-list > .ud-recent-activity-item {
+  margin-bottom: 0;
 }
 
 /* Scrollbar */

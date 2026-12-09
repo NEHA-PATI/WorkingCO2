@@ -6,7 +6,7 @@ import { authApiClient, assetApiClient, notificationApiClient } from './apiClien
 export const authService = {
   login: async (email, password) => {
     try {
-      const response = await authApiClient.post('/api/v1/auth/login', {
+      const response = await authApiClient.post('/auth/login', {
         email,
         password
       });
@@ -20,7 +20,7 @@ export const authService = {
 
   register: async (email, password, name) => {
     try {
-      const response = await authApiClient.post('/api/v1/auth/register', {
+      const response = await authApiClient.post('/auth/register', {
         email,
         password,
         name
@@ -34,7 +34,8 @@ export const authService = {
 
   logout: async () => {
     try {
-      const response = await authApiClient.post('/api/v1/auth/logout');
+      const response = await authApiClient.post('/auth/logout');
+      localStorage.removeItem('authToken');
       return response.data;
     } catch (error) {
       console.error('❌ Logout Error:', error);
@@ -44,7 +45,10 @@ export const authService = {
 
   refreshToken: async () => {
     try {
-      const response = await authApiClient.post('/api/v1/auth/refresh');
+      const response = await authApiClient.post('/auth/refresh');
+      if (response.data.token) {
+        localStorage.setItem('authToken', response.data.token);
+      }
       return response.data;
     } catch (error) {
       console.error('❌ Token Refresh Error:', error);
@@ -104,7 +108,7 @@ export const assetService = {
 export const notificationService = {
   getNotifications: async (filters = {}) => {
     try {
-      const response = await notificationApiClient.get('/api/v1/notifications', {
+      const response = await notificationApiClient.get('/notifications', {
         params: filters
       });
       return response.data;
@@ -116,7 +120,7 @@ export const notificationService = {
 
   getUnreadCount: async () => {
     try {
-      const response = await notificationApiClient.get('/api/v1/notifications/unread');
+      const response = await notificationApiClient.get('/notifications/unread');
       return response.data;
     } catch (error) {
       console.error('❌ Get Unread Count Error:', error);
@@ -126,7 +130,7 @@ export const notificationService = {
 
   markAsRead: async (notificationId) => {
     try {
-      const response = await notificationApiClient.patch(`/api/v1/notifications/${notificationId}/read`);
+      const response = await notificationApiClient.patch(`/notifications/${notificationId}/read`);
       return response.data;
     } catch (error) {
       console.error('❌ Mark As Read Error:', error);
@@ -136,7 +140,7 @@ export const notificationService = {
 
   markAllAsRead: async () => {
     try {
-      const response = await notificationApiClient.patch('/api/v1/notifications/read/all');
+      const response = await notificationApiClient.patch('/notifications/read/all');
       return response.data;
     } catch (error) {
       console.error('❌ Mark All As Read Error:', error);
