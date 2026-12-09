@@ -1,13 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useParams, useNavigate } from "react-router-dom";
 import "@features/auth/styles/Forgot.css";
 import { fireToast } from "@shared/utils/toastService";
-import { ENV } from "@config/env";
+import { authApiClient } from "@shared/utils/apiClient";
 
 const ResetPassword = () => {
   const { token } = useParams();   // 👈 ye missing tha!
-  const API_URL = ENV.AUTH_SERVICE_URL;
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
@@ -15,6 +14,11 @@ const ResetPassword = () => {
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const navigateTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (navigateTimerRef.current) clearTimeout(navigateTimerRef.current);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,21 +31,14 @@ const ResetPassword = () => {
 
     try {   // ✅ TRY START
 
-      const res = await fetch(`${API_URL}/api/v1/auth/password/reset/${token}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ newPassword: password }),
+      await authApiClient.post(`/auth/password/reset/${token}`, {
+        newPassword: password,
       });
-
-      if (!res.ok) {
-        fireToast("RESET.INVALID", "error");
-        return;
-      }
 
       // ✅ success
       fireToast("RESET.SUCCESS", "success");
 
-      setTimeout(() => {
+      navigateTimerRef.current = setTimeout(() => {
         navigate("/", { replace: true });
       }, 1200);
 

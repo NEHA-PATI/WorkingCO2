@@ -25,6 +25,7 @@ import solarService from "@shared/utils/services/solarService";
 import treeService from "@shared/utils/services/treeService";
 import { toast } from "react-toastify";
 import Cardsection from "@features/user/components/cardsection";
+import { getStoredUserId } from "@shared/utils/authStorage";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -42,33 +43,43 @@ const UserDashboard = () => {
   const [activityPage, setActivityPage] = useState(1);
   const pageSize = 10;
 
-  const storedUser = JSON.parse(localStorage.getItem("authUser"));
-  const userId =
-    storedUser?.u_id || localStorage.getItem("userId") || "USR_SAMPLE_001";
+  const userId = getStoredUserId();
 
   useEffect(() => {
-    fetchAssets();
+    if (!userId) {
+      setLoadingActivity(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetchAssets(controller.signal);
+
+    return () => controller.abort();
   }, [userId]);
 
-  const fetchAssets = async () => {
+  const fetchAssets = async (signal) => {
     try {
       setLoadingActivity(true);
       console.log("Fetching assets for userId:", userId);
 
       const [evData, solarData, treeData] = await Promise.all([
-        evService.getAllEVs(userId).catch((err) => {
+        evService.getAllEVs(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("EV fetch error:", err);
           return { data: [] };
         }),
-        solarService.getAllSolarPanels(userId).catch((err) => {
+        solarService.getAllSolarPanels(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("Solar fetch error:", err);
           return { data: [] };
         }),
-        treeService.getAllTrees(userId).catch((err) => {
+        treeService.getAllTrees(userId, { signal }).catch((err) => {
+          if (signal.aborted) return { data: [] };
           console.error("Tree fetch error:", err);
           return { data: [] };
         }),
       ]);
+
+      if (signal.aborted) return;
 
       const evs = evData.data || [];
       const solars = solarData.data || [];

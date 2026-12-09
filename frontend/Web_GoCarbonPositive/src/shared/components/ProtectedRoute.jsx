@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "@contexts/AuthContext";
+import { getDashboardRoute } from "@config/roleRoutes";
 
 /**
  * ProtectedRoute Component
@@ -52,32 +53,14 @@ const ProtectedRoute = ({
     );
   }
 
-  // Helper function to get dashboard route based on role
-  const getDashboardRoute = (userRole) => {
-    switch (userRole?.toLowerCase()) {
-      case "admin":
-        return "/admin/dashboard";
-      case "organization":
-        return "/org/dashboard";
-      case "user":
-        return "/user/dashboard";
-      case "field_user":
-      case "enumerator":
-      case "community_member":
-        return "/field/dashboard";
-      default:
-        return "/";
-    }
-  };
-
   // All protected routes require authentication
   if (!isAuthenticated) {
-    return <Navigate to="/" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // Account must be active
   if (user?.status !== "active") {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   // Check if specific role is required

@@ -86,6 +86,7 @@ function MapComponent({ points, onPointAdd, onPointRemove, onPointUpdate, arcgis
   const polygonRef = useRef(null);
   const gridLayerRef = useRef(null);
   const indiaDistrictMangroveLayerRef = useRef(null);
+  const districtRequestRef = useRef(null);
   const [locating, setLocating] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState("");
   const [districts, setDistricts] = useState([]);
@@ -96,6 +97,7 @@ function MapComponent({ points, onPointAdd, onPointRemove, onPointUpdate, arcgis
     if (!window.L || leafletMap.current) return;
 
     const L = window.L;
+    const controller = new AbortController();
     const map = L.map(mapRef.current, {
       center: [20.5937, 78.9629],
       zoom: 10,
@@ -103,13 +105,16 @@ function MapComponent({ points, onPointAdd, onPointRemove, onPointUpdate, arcgis
     map.createPane("mangroveReference");
     map.getPane("mangroveReference").style.zIndex = 360;
 
-    fetch(`${ARCGIS_MANGROVE_LAYER}/query?where=${encodeURIComponent("totmancover2023 > 0")}&outFields=districtname,totmancover2023&returnGeometry=false&returnDistinctValues=true&orderByFields=districtname&f=json`)
+    fetch(`${ARCGIS_MANGROVE_LAYER}/query?where=${encodeURIComponent("totmancover2023 > 0")}&outFields=districtname,totmancover2023&returnGeometry=false&returnDistinctValues=true&orderByFields=districtname&f=json`, { signal: controller.signal })
       .then((response) => response.json())
-      .then((json) => setDistricts([...new Set((json.features || []).map((feature) => feature.attributes?.districtname).filter(Boolean))].sort((a, b) => a.localeCompare(b))))
-      .catch(() => setDistricts([]));
+      .then((json) => {
+        if (controller.signal.aborted) return;
+        setDistricts([...new Set((json.features || []).map((feature) => feature.attributes?.districtname).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+      })
+      .catch((error) => { if (error.name !== "AbortError") setDistricts([]); });
 
     const mangroveLoadTimer = window.setTimeout(() => {
-      fetch(GMW_INDIA_DISPLAY)
+      fetch(GMW_INDIA_DISPLAY, { signal: controller.signal })
         .then((response) => { if (!response.ok) throw new Error("GMW layer unavailable"); return response.json(); })
         .then((geojson) => {
           if (!leafletMap.current) return;
@@ -166,6 +171,8 @@ brandControl.addTo(map);
     leafletMap.current = map;
 
     return () => {
+      controller.abort();
+      if (districtRequestRef.current) districtRequestRef.current.abort();
       window.clearTimeout(mangroveLoadTimer);
       map.remove();
       indiaDistrictMangroveLayerRef.current = null;
@@ -291,7 +298,9 @@ brandControl.addTo(map);
           setSelectedRegion(district);
           if (!district || !leafletMap.current) return;
           const where = encodeURIComponent(`districtname='${district.replace(/'/g, "''")}'`);
-          fetch(`${ARCGIS_MANGROVE_LAYER}/query?where=${where}&returnExtentOnly=true&outSR=4326&f=json`)
+          if (districtRequestRef.current) districtRequestRef.current.abort();
+          districtRequestRef.current = new AbortController();
+          fetch(`${ARCGIS_MANGROVE_LAYER}/query?where=${where}&returnExtentOnly=true&outSR=4326&f=json`, { signal: districtRequestRef.current.signal })
             .then((response) => response.json())
             .then((json) => {
               const extent = json.extent;

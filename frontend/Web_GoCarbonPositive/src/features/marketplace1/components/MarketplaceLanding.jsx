@@ -17,7 +17,7 @@ import {
   Target,
 } from "lucide-react";
 import MarketplaceNavbar from "./MarketplaceNavbar";
-import earthVideo from "../store/earth.mp4";
+const earthVideo = "/media/earth.mp4";
 import verraLogo from "../store/logos/verra-logo.svg";
 import goldStandardLogo from "../store/logos/gold-standard-logo.svg";
 import puroEarthLogo from "../store/logos/puro-earth-logo.svg";

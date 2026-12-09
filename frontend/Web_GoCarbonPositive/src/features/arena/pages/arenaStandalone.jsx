@@ -14,7 +14,7 @@ import {
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import arenaApi, { getArenaUserId } from '@features/arena/services/arenaApi';
 import { useCountdown } from '@features/arena/hooks/useCountdown';
-import { ENV } from '@config/env';
+import { profileApiClient } from '@shared/utils/apiClient';
 const arenaBannerImages = {
     a4: "/arena/a4.jpg",
     a5: "/arena/a5.jpg",
@@ -1741,24 +1741,9 @@ export default function ArenaStandalone() {
 
     const isUserProfileCompleted = useCallback(async () => {
         try {
-            const authHeaders = (() => {
-                const token = localStorage.getItem('authToken');
-                const headers = {
-                    'x-user-id': userId
-                };
-                if (token) {
-                    headers.Authorization = `Bearer ${token}`;
-                }
-                return headers;
-            })();
-
-            const response = await fetch(`${ENV.PROFILE_API_URL}/profiles/complete`, {
-                headers: authHeaders
+            const { data } = await profileApiClient.get('/profiles/complete', {
+                headers: { 'x-user-id': userId }
             });
-
-            if (!response.ok) return false;
-
-            const data = await response.json();
             const profile = data?.profile || {};
             const addresses = Array.isArray(data?.addresses) ? data.addresses : [];
 

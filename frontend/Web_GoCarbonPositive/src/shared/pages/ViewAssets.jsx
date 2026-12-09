@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 import { GiTreeGrowth } from "react-icons/gi";
 import { PiSolarPanelLight } from "react-icons/pi";
 import { MdElectricBolt } from "react-icons/md";
-import { ENV } from "@config/env";
+import { getStoredUserId } from "@shared/utils/authStorage";
 
 const ViewAssets = () => {
   const [evList, setEvList] = useState([]);
@@ -26,8 +26,7 @@ const ViewAssets = () => {
   const [assetStatuses, setAssetStatuses] = useState({});
   const [loading, setLoading] = useState(true);
 
-  const storedUser = JSON.parse(localStorage.getItem("authUser"));
-  const userId = storedUser?.u_id || ENV.DEFAULT_USER_ID;
+  const userId = getStoredUserId();
 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
@@ -47,6 +46,10 @@ const ViewAssets = () => {
   };
 
   useEffect(() => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
     fetchAllData();
   }, [userId]);
 
@@ -60,10 +63,6 @@ const ViewAssets = () => {
         treeService.getAllTrees(userId).catch(() => ({ data: [] })),
         assetService.getAllAssetStatuses(userId).catch(() => ({})),
       ]);
-
-      console.log("✅ EV Data:", evData);
-      console.log("✅ Solar Data:", solarData);
-      console.log("✅ Tree Data:", treeData);
 
       // ✅ Debug: Check exact structure of first solar panel
       if (solarData.data && solarData.data.length > 0) {

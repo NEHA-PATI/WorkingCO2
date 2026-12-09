@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import evService from "@shared/utils/services/evService";
 import solarService from "@shared/utils/services/solarService";
 import treeService from "@shared/utils/services/treeService";
 import { toast as toastify } from "react-toastify";
+import { getStoredUserId } from "@shared/utils/authStorage";
 import "@shared/ui/styles/popupform.css";
 
 const PopupForms = ({
@@ -19,6 +20,11 @@ const PopupForms = ({
   setSolarCount,
 }) => {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
 
   // State for forms
   const [evData, setEVData] = useState({
@@ -54,7 +60,8 @@ const PopupForms = ({
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToast({ show: false, message: "", type: "" });
     }, 3000);
   };
@@ -63,8 +70,7 @@ const PopupForms = ({
   const handleEVSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User not logged in or invalid session", "error");
@@ -86,7 +92,6 @@ const PopupForms = ({
       Motor_Power: evData.motorpower || null,
     };
 
-    console.log("Submitting EV Payload:", payload);
 
     try {
       const response = await evService.createEV(payload);
@@ -134,8 +139,7 @@ const PopupForms = ({
   const handleSolarSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User not logged in", "error");
@@ -154,7 +158,6 @@ const PopupForms = ({
       Inverter_Type: solarPanelData.Inverter_Type,
     };
 
-    console.log("Submitting Solar Panel Payload:", payload);
 
     // ✅ Validate required fields
     const missingFields = [];
@@ -212,8 +215,7 @@ const PopupForms = ({
   const handleTreeSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = getStoredUserId();
 
     if (!U_ID) {
       showToast("User ID not found. Please login again.", "error");
@@ -234,7 +236,6 @@ const PopupForms = ({
         imageIds: [], // ✅ Optional array for images
       };
 
-      console.log("Submitting Tree Payload:", payload);
 
       // ✅ Validate required fields
       const missingFields = [];

@@ -1,41 +1,9 @@
-import axios from 'axios';
 import { ENV } from '@config/env';
+import { createApiClient } from '@shared/utils/apiClient';
+import { getStoredUserId } from '@shared/utils/authStorage';
 
-const resolveRewardsBaseUrl = () => {
-  const raw = (ENV.REWARD_SERVICE_URL || '').replace(/\/+$/, '');
-
-  if (!raw) {
-    return '/api/v1/rewards';
-  }
-
-  if (raw.endsWith('/api/v1/rewards')) {
-    return raw;
-  }
-
-  if (raw.endsWith('/api/v1')) {
-    return `${raw}/rewards`;
-  }
-
-  return `${raw}/api/v1/rewards`;
-};
-
-const rewardsClient = axios.create({
-  baseURL: resolveRewardsBaseUrl(),
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
-
-rewardsClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (!error.response) {
-      error.message = 'Reward service unreachable. Check REWARD_SERVICE_URL, server status, and CORS.';
-    }
-    return Promise.reject(error);
-  }
-);
+const rewardsBase = `${String(ENV.REWARD_API_ROOT || '').replace(/\/+$/, '')}/rewards`;
+const rewardsClient = createApiClient(rewardsBase, 'Reward Service');
 
 const decodeJwtPayload = (token) => {
   try {
@@ -95,9 +63,9 @@ export const getArenaUserId = () => {
       return userIdFromToken;
     }
 
-    return normalizeUserId(localStorage.getItem('userId')) || normalizeUserId(ENV.DEFAULT_USER_ID);
+    return normalizeUserId(getStoredUserId());
   } catch {
-    return normalizeUserId(ENV.DEFAULT_USER_ID);
+    return null;
   }
 };
 
@@ -252,6 +220,20 @@ export const arenaApi = {
 
   async getMyPoints() {
     const res = await rewardsClient.get('/my-points', {
+      headers: getAuthHeaders()
+    });
+    return parseApiData(res);
+  },
+
+  async getQuizQuestions() {
+    const res = await rewardsClient.get('/quiz/questions', {
+      headers: getAuthHeaders()
+    });
+    return parseApiData(res);
+  },
+
+  async submitQuiz(answers) {
+    const res = await rewardsClient.post('/quiz/submit', answers, {
       headers: getAuthHeaders()
     });
     return parseApiData(res);

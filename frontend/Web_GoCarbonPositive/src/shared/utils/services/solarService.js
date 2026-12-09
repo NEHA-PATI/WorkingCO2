@@ -2,8 +2,8 @@ import { assetApiClient as apiClient } from "@shared/utils/apiClient";
 
 
 export const solarService = {
-  getAllSolarPanels: async (userId) => {
-    const response = await apiClient.get(`/solarpanel/${userId}`);
+  getAllSolarPanels: async (userId, config = {}) => {
+    const response = await apiClient.get(`/solarpanel/${userId}`, config);
     return response.data;
   },
 

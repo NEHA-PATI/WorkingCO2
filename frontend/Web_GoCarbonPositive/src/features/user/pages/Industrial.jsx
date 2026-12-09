@@ -11,10 +11,10 @@ import {
 } from "react-icons/fa";
 import "@features/user/styles/Industrial.css";
 import { useNavigate } from "react-router-dom";
-import { ENV } from "@config/env";
-import aluminiumModalImage from "../assets/aluminium-industry-photo.jpeg";
+import { demoApiClient } from "@shared/utils/apiClient";
+const aluminiumModalImage = "/media/aluminium-industry-photo.jpeg";
 import aluminiumScopeImage from "../assets/aluminium-industry-scope .png";
-import steelModalImage from "../assets/steel-industry-photo.jpeg";
+const steelModalImage = "/media/steel-industry-photo.jpeg";
 import steelScopeImage from "../assets/steel-industry-scope.png";
 
 const cards = [
@@ -185,6 +185,7 @@ const IndustrialSolutions = () => {
   const [demoIndustry, setDemoIndustry] = useState(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     industry_name: "",
     industry_size_range: "",
@@ -225,19 +226,13 @@ const IndustrialSolutions = () => {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${ENV.DEMO_API_URL}/book-demo`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const { data } = await demoApiClient.post("/book-demo", formData);
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (data?.success !== false) {
         setToastMessage("Demo request submitted successfully!");
         setShowToast(true);
         setTimeout(() => setShowToast(false), 3000);
@@ -250,6 +245,8 @@ const IndustrialSolutions = () => {
       console.error("Error submitting demo request:", error);
       setToastMessage("Server error. Please try again later.");
       setShowToast(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -499,8 +496,8 @@ const IndustrialSolutions = () => {
                 />
               </div>
 
-              <button type="submit" className="is-btn-form-submit">
-                Submit Request
+              <button type="submit" className="is-btn-form-submit" disabled={isSubmitting}>
+                {isSubmitting ? "Submitting..." : "Submit Request"}
               </button>
             </form>
           </div>

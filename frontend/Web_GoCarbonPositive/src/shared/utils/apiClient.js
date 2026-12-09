@@ -2,6 +2,15 @@ import axios from "axios";
 import { fireToast } from "./toastService";
 import { ENV } from "@config/env";
 
+const isDevelopment = import.meta.env.DEV;
+
+export const getApiErrorMessage = (error, fallback = "Request failed") =>
+  error?.response?.data?.message ||
+  error?.response?.data?.error ||
+  error?.response?.data?.data?.error ||
+  error?.message ||
+  fallback;
+
 const apiV1Base = (value) => {
   const base = String(value || "").replace(/\/+$/, "");
   const normalized = base.replace(/(?:\/api\/v1)+$/, "");
@@ -18,15 +27,14 @@ const API_CONFIG = {
     `${import.meta.env.VITE_BLUE_CARBON_SERVICE_URL || (import.meta.env.PROD ? "" : "http://localhost:5000")}/api/v1`,
 
   // Auth Service (port 5002)
-  AUTH_API: ENV.AUTH_SERVICE_URL,
+  AUTH_API: apiV1Base(ENV.AUTH_SERVICE_URL),
 
   // Notification Service (port 5001)
-  NOTIFICATION_API:
-    ENV.NOTIFICATION_SERVICE_URL,
+  NOTIFICATION_API: apiV1Base(ENV.NOTIFICATION_SERVICE_URL),
 
 
   // Contact Service (port 5005)
-  CONTACT_API: ENV.CONTACT_SERVICE_URL,
+  CONTACT_API: `${String(ENV.CONTACT_SERVICE_URL || "").replace(/\/+$/, "")}/api`,
 
   // Carbon Footprint Service (port 5003 for example)
   CFC_API:
@@ -40,7 +48,7 @@ const API_CONFIG = {
 /**
  * Create API client with common configuration
  */
-const createApiClient = (baseURL, serviceName = "API") => {
+export const createApiClient = (baseURL, serviceName = "API") => {
   const client = axios.create({
     baseURL,
     timeout: 15000,
@@ -56,7 +64,8 @@ const createApiClient = (baseURL, serviceName = "API") => {
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
-      console.log(
+      config.headers["X-Request-ID"] ||= crypto.randomUUID();
+      if (isDevelopment) console.debug(
         `📤 [${serviceName}] ${config.method.toUpperCase()} ${config.url}`,
       );
       return config;
@@ -70,7 +79,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
   // Response Interceptor - Handle Errors
   client.interceptors.response.use(
     (response) => {
-      console.log(
+      if (isDevelopment) console.debug(
         `✅ [${serviceName}] Response:`,
         response.status,
         response.statusText,
@@ -78,6 +87,43 @@ const createApiClient = (baseURL, serviceName = "API") => {
       return response;
     },
     (error) => {
+      const config = error.config;
+      const method = config?.method?.toUpperCase();
+      const retryableMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
+      const retryableStatus =
+        !error.response || error.response.status === 408 ||
+        error.response.status === 429 || error.response.status >= 500;
+
+      if (config && retryableMethod && retryableStatus) {
+        config._retryCount = config._retryCount || 0;
+        if (config._retryCount < 2) {
+          config._retryCount += 1;
+          const delay = 300 * 2 ** (config._retryCount - 1);
+          return new Promise((resolve, reject) => {
+            let retryTimer;
+            const abortHandler = () => {
+              window.clearTimeout(retryTimer);
+              reject(new axios.CanceledError("Request aborted"));
+            };
+
+            if (config.signal?.aborted) {
+              abortHandler();
+              return;
+            }
+
+            config.signal?.addEventListener("abort", abortHandler, { once: true });
+            retryTimer = window.setTimeout(() => {
+              config.signal?.removeEventListener("abort", abortHandler);
+              resolve(client(config));
+            }, delay);
+          });
+        }
+      }
+
+      if (axios.isCancel(error)) {
+        return Promise.reject(error);
+      }
+
       console.error(
         `❌ [${serviceName}] Response error:`,
         error.response?.status,
@@ -88,6 +134,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
       if (error.response?.status === 401) {
         localStorage.removeItem("authToken");
         localStorage.removeItem("authUser");
+        window.dispatchEvent(new Event("auth:logout"));
         // Let ProtectedRoute handle redirect - don't force navigation here
         return Promise.reject(
           new Error("Session expired. Please login again."),
@@ -128,11 +175,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
         );
       }
 
-      if (error.response?.status === 401) {
-        fireToast("API.UNAUTHORIZED", "error");
-      } else {
-        fireToast("API.SERVER", "error");
-      }
+      fireToast("API.SERVER", "error");
 
       return Promise.reject(error);
     },
@@ -153,6 +196,10 @@ export const blueCarbonApiClient = createApiClient(
 export const authApiClient = createApiClient(
   API_CONFIG.AUTH_API,
   "Auth Service",
+);
+export const adminApiClient = createApiClient(
+  ENV.ADMIN_API_URL,
+  "Admin Service",
 );
 export const notificationApiClient = createApiClient(
   API_CONFIG.NOTIFICATION_API,
@@ -181,13 +228,25 @@ export const contactApiClient = createApiClient(
 );
 
 export const ticketApiClient = createApiClient(
-  ENV.TICKET_SERVICE_URL,
+  `${String(ENV.TICKET_SERVICE_URL || "").replace(/\/+$/, "")}/api/tickets`,
   "Ticket Service",
 );
 
 export const orgApiClient = createApiClient(
   API_CONFIG.ORG_API,
   "Organization Service",
+);
+export const profileApiClient = createApiClient(
+  ENV.PROFILE_API_URL,
+  "Profile Service",
+);
+export const demoApiClient = createApiClient(
+  ENV.DEMO_API_URL,
+  "Demo Service",
+);
+export const walletApiClient = createApiClient(
+  import.meta.env.VITE_WALLET_API || (import.meta.env.PROD ? "/wallet" : "http://localhost:5050/wallet"),
+  "Wallet Service",
 );
 // Default export
 export default assetApiClient;
@@ -208,30 +267,30 @@ export const fetchAirportCodes = async (search = "", limit = 300) => {
 };
 
 export const fetchTickets = async () => {
-  const response = await ticketApiClient.get("/api/tickets");
+  const response = await ticketApiClient.get("/");
   return response.data.data;
 };
 
 export const fetchTicketById = async (ticketId) => {
-  const response = await ticketApiClient.get(`/api/tickets/${ticketId}`);
+  const response = await ticketApiClient.get(`/${ticketId}`);
   return response.data.data;
 };
 
 export const createTicket = async (payload) => {
-  const response = await ticketApiClient.post("/api/tickets", payload);
+  const response = await ticketApiClient.post("/", payload);
   return response.data;
 };
 
 export const updateTicket = async (ticketId, payload) => {
   const response = await ticketApiClient.put(
-    `/api/tickets/${ticketId}`,
+    `/${ticketId}`,
     payload
   );
   return response.data;
 };
 
 export const deleteTicket = async (ticketId) => {
-  const response = await ticketApiClient.delete(`/api/tickets/${ticketId}`);
+  const response = await ticketApiClient.delete(`/${ticketId}`);
   return response.data;
 };
 

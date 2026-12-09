@@ -1,7 +1,7 @@
 import { notificationApiClient as apiClient } from "@shared/utils/apiClient";
 
 
-const BASE = "/api/v1/notifications";
+const BASE = "/notifications";
 
 export const fetchNotifications = (filters = {}) =>
   apiClient.get(BASE, { params: filters }).then((res) => res.data);

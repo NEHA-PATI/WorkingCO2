@@ -6,9 +6,9 @@ const evService = {
   // Get all EVs for a user
   // GET /api/v1/evmasterdata/:userId
   // ==============================
-  getAllEVs: async (userId) => {
+  getAllEVs: async (userId, config = {}) => {
     try {
-      const res = await apiClient.get(`/evmasterdata/${userId}`);
+      const res = await apiClient.get(`/evmasterdata/${userId}`, config);
       return res.data;
     } catch (error) {
       throw error.response?.data || {

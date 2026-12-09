@@ -1,15 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "@features/auth/styles/Forgot.css";
 import { fireToast } from "@shared/utils/toastService";
-import { ENV } from "@config/env";
+import { authApiClient } from "@shared/utils/apiClient";
 
 const ForgotPassword = () => {
-  const API_URL = ENV.AUTH_SERVICE_URL;
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigateTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (navigateTimerRef.current) clearTimeout(navigateTimerRef.current);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,25 +28,11 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      const res = await fetch(
-        `${API_URL}/api/v1/auth/password/forgot-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        }
-      );
-
-      await res.json();
-
-      if (!res.ok) {
-        fireToast("FORGOT.FAILED", "error");
-        return;
-      }
+      await authApiClient.post("/auth/password/forgot-password", { email });
 
       fireToast("FORGOT.LINK_SENT", "success");
 
-      setTimeout(() => {
+      navigateTimerRef.current = setTimeout(() => {
         navigate("/", { replace: true });
       }, 2000);
 
