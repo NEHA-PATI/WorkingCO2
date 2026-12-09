@@ -570,6 +570,14 @@ export default function App() {
   const handleLevelSelect = React.useCallback(() => setLevelSelected(true), []);
   // Pass setScore and pause state to BubbleShooter as props
   const [showCongrats, setShowCongrats] = React.useState(false);
+  const [gameKey, setGameKey] = React.useState(0);
+  const restartGame = React.useCallback(() => {
+    setShowCongrats(false);
+    setLevelSelected(false);
+    setPaused(false);
+    setScore(0);
+    setGameKey((key) => key + 1);
+  }, [setScore, setPaused]);
   return (
     <>
       {paused !== null && window.location && (
@@ -621,7 +629,7 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            onClick={() => window.location.reload()}
+            onClick={restartGame}
             aria-label="Restart"
           >
             {'🔄'}
@@ -648,7 +656,7 @@ export default function App() {
           <span role="img" aria-label="coin">🪙</span> {score}
         </div>
       )}
-      <BubbleShooter setScore={setScore} paused={paused} setPaused={setPaused} onLevelSelect={handleLevelSelect} onGameFinish={() => setShowCongrats(true)} />
+      <BubbleShooter key={gameKey} setScore={setScore} paused={paused} setPaused={setPaused} onLevelSelect={handleLevelSelect} onGameFinish={() => setShowCongrats(true)} />
       {showCongrats && (
         <div style={{
           position: 'fixed',
@@ -668,7 +676,7 @@ export default function App() {
           <button
             className="level-button"
             style={{ fontSize: '1.2em', padding: '12px 32px' }}
-            onClick={() => window.location.reload()}
+            onClick={restartGame}
           >
             Restart Game
           </button>

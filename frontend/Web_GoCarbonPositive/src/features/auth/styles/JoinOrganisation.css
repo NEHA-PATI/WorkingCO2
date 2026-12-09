@@ -1,16 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-* {
+.join-org-root,
+.join-org-root * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html {
-  font-size: 100%;
-}
-
-body {
+.join-org-root {
   font-family: 'Poppins', sans-serif;
   background: #f5faf9;
 }

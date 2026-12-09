@@ -1176,7 +1176,7 @@
 }
 
 /* Smooth scroll behavior */
-html {
+.org-earnings-container {
     scroll-behavior: smooth;
 }
 

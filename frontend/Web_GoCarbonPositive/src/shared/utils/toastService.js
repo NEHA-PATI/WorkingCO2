@@ -23,5 +23,8 @@ export const fireToast = (key, type = "success", vars = {}, options = {}) => {
     );
   }
 
-  toast[type](message, { ...config, ...options });
+  const toastType = ["success", "error", "info", "warning", "default"].includes(type)
+    ? type
+    : "default";
+  toast[toastType](message, { ...config, ...options });
 };

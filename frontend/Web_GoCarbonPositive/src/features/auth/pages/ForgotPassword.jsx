@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "@features/auth/styles/Forgot.css";
 import { fireToast } from "@shared/utils/toastService";
@@ -10,6 +10,9 @@ const ForgotPassword = () => {
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,7 +45,7 @@ const ForgotPassword = () => {
 
       fireToast("FORGOT.LINK_SENT", "success");
 
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate("/", { replace: true });
       }, 2000);
 

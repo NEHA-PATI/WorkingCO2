@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { RxCross1 } from "react-icons/rx";
 import { FaGoogle, FaEye, FaEyeSlash } from "react-icons/fa";
 import useAuth from "@contexts/AuthContext";
@@ -7,6 +7,7 @@ import { FaLinkedin, FaGithub } from "react-icons/fa";
 import LoadingPopup from "@shared/components/LoadingPopup";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
+import useModalAccessibility from "@shared/hooks/useModalAccessibility";
 
 const Login = ({ onClose, onSwitchToSignup }) => {
   // API_URL is the service origin; route prefixes are added below.
@@ -26,6 +27,7 @@ const Login = ({ onClose, onSwitchToSignup }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleClose = () => {
     if (onClose) {
@@ -34,6 +36,8 @@ const Login = ({ onClose, onSwitchToSignup }) => {
       navigate("/"); // works when Login is opened as a page
     }
   };
+
+  const modalRef = useModalAccessibility({ isOpen: true, onClose: handleClose });
 
   useEffect(() => {
     const handleResize = () => {
@@ -373,7 +377,14 @@ const Login = ({ onClose, onSwitchToSignup }) => {
         data.data.user.role?.toLowerCase() ||
         data.data.user.role_name?.toLowerCase();
 
-      if (role === "admin") {
+      const from = location.state?.from;
+      const returnPath = from?.pathname
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : null;
+
+      if (returnPath && returnPath !== "/login") {
+        navigate(returnPath, { replace: true });
+      } else if (role === "admin") {
         navigate("/admin/dashboard", { replace: true });
       } else if (role === "organization") {
         navigate("/organization/dashboard", { replace: true });
@@ -382,9 +393,7 @@ const Login = ({ onClose, onSwitchToSignup }) => {
       }
 
       // close modal AFTER navigation
-      setTimeout(() => {
-        onClose?.();
-      }, 0);
+      onClose?.();
 
       // eslint-disable-next-line no-unused-vars
     } catch (err) {
@@ -427,10 +436,19 @@ const Login = ({ onClose, onSwitchToSignup }) => {
         }
       `}</style>
       <div style={styles.overlay} onClick={handleClose}>
-        <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div
+          ref={modalRef}
+          style={styles.modal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="login-dialog-title"
+          tabIndex={-1}
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             style={styles.closeBtn}
             onClick={handleClose}
+            aria-label="Close login dialog"
             disabled={loading}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#f5f5f5";
@@ -446,7 +464,7 @@ const Login = ({ onClose, onSwitchToSignup }) => {
 
           <div style={styles.content}>
             <div style={styles.header}>
-              <h1 style={styles.title}>Welcome back!</h1>
+              <h1 id="login-dialog-title" style={styles.title}>Welcome back!</h1>
               <h2 style={styles.subtitle}>Login to your account</h2>
             </div>
             <p style={styles.description}>

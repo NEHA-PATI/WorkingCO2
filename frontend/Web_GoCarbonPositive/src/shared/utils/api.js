@@ -10,7 +10,7 @@ export const authService = {
         email,
         password
       });
-      console.log('🟢 Login Response:', response.data);
+      if (import.meta.env.DEV) console.debug('Login request completed');
       return response.data;
     } catch (error) {
       console.error('❌ Login Error:', error);
@@ -35,12 +35,9 @@ export const authService = {
   logout: async () => {
     try {
       const response = await authApiClient.post('/api/v1/auth/logout');
-      localStorage.removeItem('authToken');
       return response.data;
     } catch (error) {
       console.error('❌ Logout Error:', error);
-      // Clear token anyway
-      localStorage.removeItem('authToken');
       throw error;
     }
   },
@@ -48,9 +45,6 @@ export const authService = {
   refreshToken: async () => {
     try {
       const response = await authApiClient.post('/api/v1/auth/refresh');
-      if (response.data.token) {
-        localStorage.setItem('authToken', response.data.token);
-      }
       return response.data;
     } catch (error) {
       console.error('❌ Token Refresh Error:', error);

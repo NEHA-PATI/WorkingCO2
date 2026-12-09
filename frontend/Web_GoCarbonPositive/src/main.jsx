@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 import App from "./App";
 import { AuthProvider } from "@contexts/AuthContext";
 import { CurrencyProvider } from "@contexts/CurrencyContext";
+import AppErrorBoundary from "@shared/components/AppErrorBoundary";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -25,8 +26,18 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <QueryClientProvider client={queryClient}>
         <CurrencyProvider>
           <AuthProvider>
-            <ToastContainer />
-            <App />
+            <ToastContainer
+              position="top-right"
+              autoClose={3000}
+              newestOnTop
+              closeOnClick
+              pauseOnHover
+              theme="light"
+              limit={3}
+            />
+            <AppErrorBoundary>
+              <App />
+            </AppErrorBoundary>
           </AuthProvider>
         </CurrencyProvider>
       </QueryClientProvider>

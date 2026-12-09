@@ -1,6 +1,6 @@
 /* Careers Page Scoped Styles */
 
-body {
+.careers-page-wrapper {
   margin: 0;
   font-family: "Poppins", sans-serif;
   background: #fff;

@@ -445,7 +445,8 @@
 }
 
 /* Remove all text cursor and blinking caret */
-* {
+.admin-layout-shell,
+.admin-layout-shell * {
   user-select: none;
   caret-color: transparent !important;
 }

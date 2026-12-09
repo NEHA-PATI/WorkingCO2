@@ -5,6 +5,7 @@ import { assetAPI } from "@features/org/services/assetApi";
 import { MdElectricCar, MdSolarPower } from "react-icons/md";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { GiPowder } from "react-icons/gi";
+import { isSuccessfulResponse } from "@shared/utils/responseUtils";
 import AddPlantationModal from "@features/org/components/AddPlantationModal";
 const PopupForms = ({
   activeEVPopup,
@@ -293,8 +294,6 @@ const PopupForms = ({
 
     };
 
-    console.log('Submitting Solar Panel Payload:', payload);
-
     // ✅ Quick client-side validation
     const missingFields = Object.entries(payload).filter(([key, val]) => {
       // Organization-owned solar panels use ORG_ID instead of U_ID.
@@ -317,7 +316,7 @@ const PopupForms = ({
     try {
       const result = await assetAPI.createSolar(payload);
 
-      if (result.status === 'success') {
+      if (isSuccessfulResponse(result)) {
         const { data: savedSolar, solarCount } = result;
         setSolarCount(solarCount);
         showToast(`Solar Panel saved! Total: ${solarCount}`, 'success');
@@ -1005,7 +1004,11 @@ const PopupForms = ({
 
       {/* Toast Notification */}
       {toast.show && (
-      <div className={`org-popup-toast show ${toast.type}`}>
+      <div
+        className={`org-popup-toast show ${toast.type}`}
+        role={toast.type === 'error' ? 'alert' : 'status'}
+        aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+      >
         {toast.type === 'error' ? (
           <FaTimesCircle className="org-popup-toast-icon" size={24} color="#fecaca" />
         ) : (

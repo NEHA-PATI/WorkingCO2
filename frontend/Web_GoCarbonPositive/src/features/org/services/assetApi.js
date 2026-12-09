@@ -79,9 +79,6 @@ export const assetAPI = {
       // Transform data to match AssetCard format
       const assets = [];
 
-      console.log("EV Response:", evsResponse.data);
-      console.log("Solar Response:", solarResponse.data);
-      console.log("Tree Response:", treesResponse.data);
 
       // Transform EVs
       if (isSuccessResponse(evsResponse.data) && evsResponse.data.data) {

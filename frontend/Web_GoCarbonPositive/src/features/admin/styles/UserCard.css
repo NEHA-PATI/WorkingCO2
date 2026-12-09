@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.ua-page, .ua-page * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
+.ua-page {
   font-family: 'Poppins', sans-serif;
   background: #f3f4f8;
   min-height: 100vh;

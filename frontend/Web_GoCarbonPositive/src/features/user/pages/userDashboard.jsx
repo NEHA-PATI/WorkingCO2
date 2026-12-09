@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { readStoredJson } from "@shared/utils/safeStorage";
 import {
   FaLeaf,
   FaCar,
@@ -42,7 +43,7 @@ const UserDashboard = () => {
   const [activityPage, setActivityPage] = useState(1);
   const pageSize = 10;
 
-  const storedUser = JSON.parse(localStorage.getItem("authUser"));
+  const storedUser = readStoredJson("authUser");
   const userId =
     storedUser?.u_id || localStorage.getItem("userId") || "USR_SAMPLE_001";
 

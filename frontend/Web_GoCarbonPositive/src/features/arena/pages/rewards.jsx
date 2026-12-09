@@ -23,6 +23,7 @@ import {
 import '@features/arena/styles/arenaglobals.css';
 import '@features/arena/styles/rewards.css';
 import arenaApi from '@features/arena/services/arenaApi';
+import { readStoredJson } from '@shared/utils/safeStorage';
 
 const PAGE_SIZE = 8;
 
@@ -40,8 +41,7 @@ const createInitialRedeemForm = () => {
     }
 
     try {
-        const raw = window.localStorage.getItem('authUser');
-        const parsed = raw ? JSON.parse(raw) : {};
+        const parsed = readStoredJson('authUser', {});
         const name =
             [parsed?.first_name, parsed?.last_name].filter(Boolean).join(' ').trim() ||
             parsed?.name ||

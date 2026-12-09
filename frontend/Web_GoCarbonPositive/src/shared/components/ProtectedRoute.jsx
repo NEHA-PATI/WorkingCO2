@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "@contexts/AuthContext";
+import { isActiveUser, normalizeRole } from "@shared/utils/authUtils";
 
 /**
  * ProtectedRoute Component
@@ -54,7 +55,7 @@ const ProtectedRoute = ({
 
   // Helper function to get dashboard route based on role
   const getDashboardRoute = (userRole) => {
-    switch (userRole?.toLowerCase()) {
+    switch (normalizeRole(userRole)) {
       case "admin":
         return "/admin/dashboard";
       case "organization":
@@ -72,16 +73,16 @@ const ProtectedRoute = ({
 
   // All protected routes require authentication
   if (!isAuthenticated) {
-    return <Navigate to="/" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // Account must be active
-  if (user?.status !== "active") {
+  if (!isActiveUser(user)) {
     return <Navigate to="/" replace />;
   }
 
   // Check if specific role is required
-  if (requiredRole && role !== requiredRole.toLowerCase()) {
+  if (requiredRole && role !== normalizeRole(requiredRole)) {
     const dashboardRoute = getDashboardRoute(role);
     return <Navigate to={dashboardRoute} replace />;
   }
@@ -89,7 +90,7 @@ const ProtectedRoute = ({
   // Check if role is in allowed roles list
   if (
     allowedRoles &&
-    !allowedRoles.map((r) => r.toLowerCase()).includes(role)
+    !allowedRoles.map(normalizeRole).includes(normalizeRole(role))
   ) {
     const dashboardRoute = getDashboardRoute(role);
     return <Navigate to={dashboardRoute} replace />;

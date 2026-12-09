@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { ENV } from '@config/env';
+import { getAuthSession } from '@shared/utils/authSession';
 
 const resolveRewardsBaseUrl = () => {
   const raw = (ENV.REWARD_SERVICE_URL || '').replace(/\/+$/, '');
@@ -37,24 +38,6 @@ rewardsClient.interceptors.response.use(
   }
 );
 
-const decodeJwtPayload = (token) => {
-  try {
-    if (!token || typeof token !== 'string') return null;
-    const segments = token.split('.');
-    if (segments.length < 2) return null;
-
-    const normalized = segments[1]
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-
-    const payloadJson = atob(padded);
-    return JSON.parse(payloadJson);
-  } catch {
-    return null;
-  }
-};
-
 const normalizeUserId = (value) => {
   if (value === null || value === undefined) return null;
   const normalized = String(value).trim();
@@ -68,37 +51,11 @@ const normalizeUserId = (value) => {
 };
 
 export const getArenaUserId = () => {
-  try {
-    const rawUser = localStorage.getItem('authUser');
-    const parsedUser = rawUser ? JSON.parse(rawUser) : null;
-
-    const userIdFromAuthUser =
-      normalizeUserId(parsedUser?.u_id) ||
-      normalizeUserId(parsedUser?.user_id) ||
-      normalizeUserId(parsedUser?.uid) ||
-      normalizeUserId(parsedUser?.id);
-
-    if (userIdFromAuthUser) {
-      return userIdFromAuthUser;
-    }
-
-    const token = localStorage.getItem('authToken');
-    const tokenPayload = decodeJwtPayload(token);
-
-    const userIdFromToken =
-      normalizeUserId(tokenPayload?.u_id) ||
-      normalizeUserId(tokenPayload?.user_id) ||
-      normalizeUserId(tokenPayload?.uid) ||
-      normalizeUserId(tokenPayload?.id);
-
-    if (userIdFromToken) {
-      return userIdFromToken;
-    }
-
-    return normalizeUserId(localStorage.getItem('userId')) || normalizeUserId(ENV.DEFAULT_USER_ID);
-  } catch {
-    return normalizeUserId(ENV.DEFAULT_USER_ID);
-  }
+  const { user } = getAuthSession();
+  return normalizeUserId(user?.u_id) ||
+    normalizeUserId(user?.user_id) ||
+    normalizeUserId(user?.uid) ||
+    normalizeUserId(user?.id);
 };
 
 const getAuthHeaders = () => {
@@ -107,7 +64,7 @@ const getAuthHeaders = () => {
     throw new Error('Missing user id for Arena reward requests');
   }
 
-  const token = localStorage.getItem('authToken');
+  const { token } = getAuthSession();
   const headers = {
     'x-user-id': uId
   };

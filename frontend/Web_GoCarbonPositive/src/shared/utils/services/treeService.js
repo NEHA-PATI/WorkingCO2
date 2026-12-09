@@ -1,8 +1,8 @@
 import { assetApiClient as apiClient } from "@shared/utils/apiClient";
 
 export const treeService = {
-  getAllTrees: async (userId) => {
-    const response = await apiClient.get(`/tree/${userId}`);
+  getAllTrees: async (userId, config = {}) => {
+    const response = await apiClient.get(`/tree/${userId}`, config);
     return response.data;
   },
 

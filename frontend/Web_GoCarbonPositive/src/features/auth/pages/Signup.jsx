@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import LoadingPopup from "@shared/components/LoadingPopup";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
+import useModalAccessibility from "@shared/hooks/useModalAccessibility";
 
 
 const Signup = ({ onClose, onSwitchToLogin }) => {
@@ -48,6 +49,8 @@ const { login } = useAuth();
       navigate("/login"); // page usage
     }
   };
+
+  const modalRef = useModalAccessibility({ isOpen: true, onClose: handleClose });
 
   const [tempToken, setTempToken] = useState("");
 
@@ -556,10 +559,19 @@ const { login } = useAuth();
         }
       `}</style>
       <div style={styles.overlay} onClick={!loading ? handleClose : undefined}>
-        <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div
+          ref={modalRef}
+          style={styles.modal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signup-dialog-title"
+          tabIndex={-1}
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             style={styles.closeBtn}
             onClick={handleClose}
+            aria-label="Close signup dialog"
             disabled={loading}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#f5f5f5";
@@ -577,7 +589,7 @@ const { login } = useAuth();
             {!showOTP ? (
               <>
                 <div style={styles.header}>
-                  <h1 style={styles.title}>Join us</h1>
+                  <h1 id="signup-dialog-title" style={styles.title}>Join us</h1>
                   <h2 style={styles.subtitle}>
                     Create a Carbon Positive account
                   </h2>

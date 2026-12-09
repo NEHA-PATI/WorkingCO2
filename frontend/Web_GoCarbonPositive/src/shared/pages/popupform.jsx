@@ -4,6 +4,8 @@ import solarService from "@shared/utils/services/solarService";
 import treeService from "@shared/utils/services/treeService";
 import { toast as toastify } from "react-toastify";
 import "@shared/ui/styles/popupform.css";
+import useAuth from "@contexts/AuthContext";
+import { isSuccessfulResponse } from "@shared/utils/responseUtils";
 
 const PopupForms = ({
   activeEVPopup,
@@ -19,6 +21,8 @@ const PopupForms = ({
   setSolarCount,
 }) => {
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const { user } = useAuth();
+  const userId = user?.u_id;
 
   // State for forms
   const [evData, setEVData] = useState({
@@ -63,8 +67,7 @@ const PopupForms = ({
   const handleEVSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = userId;
 
     if (!U_ID) {
       showToast("User not logged in or invalid session", "error");
@@ -86,12 +89,10 @@ const PopupForms = ({
       Motor_Power: evData.motorpower || null,
     };
 
-    console.log("Submitting EV Payload:", payload);
-
     try {
       const response = await evService.createEV(payload);
 
-      if (response?.success === true || response?.status === "success") {
+      if (isSuccessfulResponse(response)) {
         showToast(`EV saved successfully!`, "success");
         toastify.success("EV added successfully!");
 
@@ -134,8 +135,7 @@ const PopupForms = ({
   const handleSolarSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = userId;
 
     if (!U_ID) {
       showToast("User not logged in", "error");
@@ -153,8 +153,6 @@ const PopupForms = ({
       Grid_Emission_Factor: parseFloat(solarPanelData.Grid_Emission_Factor),
       Inverter_Type: solarPanelData.Inverter_Type,
     };
-
-    console.log("Submitting Solar Panel Payload:", payload);
 
     // ✅ Validate required fields
     const missingFields = [];
@@ -174,7 +172,7 @@ const PopupForms = ({
     try {
       const response = await solarService.createSolarPanel(payload);
 
-      if (response.status === "success") {
+      if (isSuccessfulResponse(response)) {
         showToast(`Solar Panel saved successfully!`, "success");
         toastify.success("Solar panel added successfully!");
 
@@ -212,8 +210,7 @@ const PopupForms = ({
   const handleTreeSubmit = async (e) => {
     e.preventDefault();
 
-    const storedUser = JSON.parse(localStorage.getItem("authUser"));
-    const U_ID = storedUser?.u_id || "USR_SAMPLE_001";
+    const U_ID = userId;
 
     if (!U_ID) {
       showToast("User ID not found. Please login again.", "error");
@@ -234,8 +231,6 @@ const PopupForms = ({
         imageIds: [], // ✅ Optional array for images
       };
 
-      console.log("Submitting Tree Payload:", payload);
-
       // ✅ Validate required fields
       const missingFields = [];
       if (!payload.UID) missingFields.push("UID");
@@ -254,7 +249,7 @@ const PopupForms = ({
 
       const response = await treeService.createTree(payload);
 
-      if (response?.success || response?.status === "success") {
+      if (isSuccessfulResponse(response)) {
         showToast("Tree data saved successfully!", "success");
         toastify.success("Tree planted successfully!");
 

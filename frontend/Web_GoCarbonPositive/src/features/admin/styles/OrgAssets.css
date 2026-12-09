@@ -1,12 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
-* {
+.org-assets-page,
+.org-assets-page * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
+.org-assets-page {
   font-family: "Poppins", sans-serif;
   background: #f0f4f0;
   color: #1a1a2e;

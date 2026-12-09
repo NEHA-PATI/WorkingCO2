@@ -7,12 +7,7 @@
   --about-font-normal: clamp(0.9rem, 1.2vw, 1rem);
 }
 
-/* Global font */
-body, html {
-  font-family: 'Poppins', Arial, Helvetica, sans-serif;
-  margin: 0;
-  padding: 0;
-}
+/* Global font is provided by the application shell. */
 
 /* --- Hero Section --- */
 .about-hero-section-v2 {

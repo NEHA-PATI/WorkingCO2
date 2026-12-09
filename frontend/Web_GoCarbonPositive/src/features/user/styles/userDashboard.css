@@ -17,21 +17,15 @@
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-* {
+.ud-dashboard-wrapper,
+.ud-dashboard-wrapper * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
+.ud-dashboard-wrapper {
   width: 100%;
-  height: 100%;
-  overflow-x: hidden;
-}
-
-body {
   font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
   background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
   color: var(--text-dark);

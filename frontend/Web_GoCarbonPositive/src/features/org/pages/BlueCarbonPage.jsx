@@ -5,6 +5,7 @@ import "@features/org/styles/BlueCarbon.css";
 import "@features/org/styles/BlueCarbonCrud.css";
 import AddPlantationModal from "@features/org/components/AddPlantationModal";
 import { blueCarbonApi } from "@features/org/services/blueCarbonApi";
+import { readStoredJson } from "@shared/utils/safeStorage";
 
 const KEY = "co2plus.blueCarbon.demo.v1";
 const GMW_INDIA_DISPLAY = "/blue-carbon/gmw_v4112_2025_india_mangrove_extent_display.geojson";
@@ -56,7 +57,8 @@ const FIELD_METHOD_COPY = {"GPS / map survey":["Location observation","Measured 
 
 export default function BlueCarbonPage() {
   const location=useLocation(), navigate=useNavigate(), rawSection=location.pathname.split("/blue-carbon/")[1] || "overview", section=rawSection.split("/")[0] || "overview";
-  const currentRole=String(JSON.parse(localStorage.getItem("authUser")||"{}").role||JSON.parse(localStorage.getItem("authUser")||"{}").role_name||"").toLowerCase().replace(/[\s-]+/g,"_");
+  const storedUser = readStoredJson("authUser", {});
+  const currentRole=String(storedUser.role||storedUser.role_name||"").toLowerCase().replace(/[\s-]+/g,"_");
   const canReview=["blue_carbon_reviewer","admin"].includes(currentRole);
   useEffect(()=>{if(rawSection!==section)navigate(`/org/dashboard/blue-carbon/${section}`,{replace:true})},[rawSection,section,navigate]);
   const [title,Icon,description]=meta[section] || meta.overview; const [data,setData]=useState(load); const [filter,setFilter]=useState(""); const [fieldProjectFilter,setFieldProjectFilter]=useState(""); const [modal,setModal]=useState(""); const [mapProject,setMapProject]=useState(null); const [tiles,setTiles]=useState([]); const [tileSize,setTileSize]=useState(250); const [summary,setSummary]=useState(null);

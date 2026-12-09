@@ -1,5 +1,5 @@
-import React from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import React, { Suspense } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import useAuth from "@contexts/AuthContext";
 import BaseLayout from "@layouts/BaseLayout";
 import UserLayout from "@layouts/UserLayout";
@@ -45,6 +45,17 @@ import MarketplaceCreateListingPage from "@features/marketplace1/pages/Marketpla
 import MarketplacePortfolioPage from "@features/marketplace1/pages/MarketplacePortfolioPage";
 import MarketplaceMethodologyPage from "@features/marketplace1/pages/MarketplaceMethodologyPage";
 
+const LegacyMarketplaceRedirect = () => {
+  const location = useLocation();
+  const canonicalPath = location.pathname.replace(/^\/marketplace1/, "/marketplace");
+  return (
+    <Navigate
+      to={`${canonicalPath}${location.search}${location.hash}`}
+      replace
+    />
+  );
+};
+
 import ViewAssets from "@shared/pages/ViewAssets";
 import WalletPage from "@shared/pages/wallet";
 import Upload from "@shared/pages/upload";
@@ -65,25 +76,25 @@ import BlueCarbonPage from "@features/org/pages/BlueCarbonPage";
 import BlueCarbonOperations from "@features/org/pages/BlueCarbonOperations";
 import FieldDashboard from "@features/field/pages/FieldDashboard";
 
-import AdminOverview from "@features/admin/pages/Overview";
-import AdminUsers from "@features/admin/pages/User Management";
-import AdminSupport from "@features/admin/pages/Support";
-import AdminSecurity from "@features/admin/pages/Security";
-import AdminConfiguration from "@features/admin/pages/Configuration";
-import AdminAnalytics from "@features/admin/pages/Analytics";
-import AdminCareerManagement from "@features/admin/pages/CareerManagement";
-import AdminCaseStudyManagement from "@features/admin/pages/CaseStudyManagement";
-import AdminReports from "@features/admin/pages/Reports";
-import AdminMRVManagement from "@features/admin/pages/MRVManagement";
-import AdminAssetManagement from "@features/admin/pages/AssetManagement";
-import AdminContestManagement from "@features/admin/pages/ContestManagement";
-import AdminOrganizationManagement from "@features/admin/pages/OrganizationManagement";
-import AdminOrgRequest from "@features/admin/pages/OrgRequest";
-import AdminOrganizationList from "@features/admin/pages/OrganizationList";
-import AdminUserCard from "@features/admin/pages/UserCard";
-import AdminProfile from "@features/admin/components/AdminProfile";
-import BlueCarbonAdmin from "@features/admin/pages/BlueCarbonAdmin";
-import BlueCarbonEvidenceReview from "@features/admin/pages/BlueCarbonEvidenceReview";
+const AdminOverview = React.lazy(() => import("@features/admin/pages/Overview"));
+const AdminUsers = React.lazy(() => import("@features/admin/pages/User Management"));
+const AdminSupport = React.lazy(() => import("@features/admin/pages/Support"));
+const AdminSecurity = React.lazy(() => import("@features/admin/pages/Security"));
+const AdminConfiguration = React.lazy(() => import("@features/admin/pages/Configuration"));
+const AdminAnalytics = React.lazy(() => import("@features/admin/pages/Analytics"));
+const AdminCareerManagement = React.lazy(() => import("@features/admin/pages/CareerManagement"));
+const AdminCaseStudyManagement = React.lazy(() => import("@features/admin/pages/CaseStudyManagement"));
+const AdminReports = React.lazy(() => import("@features/admin/pages/Reports"));
+const AdminMRVManagement = React.lazy(() => import("@features/admin/pages/MRVManagement"));
+const AdminAssetManagement = React.lazy(() => import("@features/admin/pages/AssetManagement"));
+const AdminContestManagement = React.lazy(() => import("@features/admin/pages/ContestManagement"));
+const AdminOrganizationManagement = React.lazy(() => import("@features/admin/pages/OrganizationManagement"));
+const AdminOrgRequest = React.lazy(() => import("@features/admin/pages/OrgRequest"));
+const AdminOrganizationList = React.lazy(() => import("@features/admin/pages/OrganizationList"));
+const AdminUserCard = React.lazy(() => import("@features/admin/pages/UserCard"));
+const AdminProfile = React.lazy(() => import("@features/admin/components/AdminProfile"));
+const BlueCarbonAdmin = React.lazy(() => import("@features/admin/pages/BlueCarbonAdmin"));
+const BlueCarbonEvidenceReview = React.lazy(() => import("@features/admin/pages/BlueCarbonEvidenceReview"));
 
 const RoleProfilePage = () => {
   const { role, authLoading } = useAuth();
@@ -103,7 +114,8 @@ const getOrgTabElement = (tabId) => {
 
 const AppRoutes = () => {
   return (
-    <Routes>
+    <Suspense fallback={<div style={{ padding: "2rem", textAlign: "center" }}>Loading…</div>}>
+      <Routes>
       <Route
         path="/arena"
         element={
@@ -170,19 +182,19 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1"
-        element={<MarketplacePage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace1/login"
-        element={<MarketplacePage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace1/logout"
-        element={<MarketplacePage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace1/signup/*"
-        element={<MarketplacePage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace/browse"
@@ -190,7 +202,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/browse"
-        element={<MarketplaceBrowsePage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace/listing/:listingId"
@@ -198,7 +210,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/listing/:listingId"
-        element={<ListingDetailPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace/checkout/:stepId"
@@ -206,7 +218,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/checkout/:stepId"
-        element={<MarketplaceCheckoutPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace/sell"
@@ -214,11 +226,11 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/sell"
-        element={<MarketplaceSellPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/sell"
-        element={<MarketplaceSellPage />}
+        element={<Navigate to="/marketplace/sell" replace />}
       />
       <Route
         path="/marketplace/create-listing"
@@ -230,11 +242,11 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/create-listing"
-        element={<MarketplaceCreateListingPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace1/create-listing/:stepId"
-        element={<MarketplaceCreateListingPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/create-listing"
@@ -250,7 +262,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/portfolio"
-        element={<MarketplacePortfolioPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/portfolio"
@@ -262,7 +274,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/methodology"
-        element={<MarketplaceMethodologyPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/marketplace/methodologies"
@@ -270,7 +282,7 @@ const AppRoutes = () => {
       />
       <Route
         path="/marketplace1/methodologies"
-        element={<MarketplaceMethodologyPage />}
+        element={<LegacyMarketplaceRedirect />}
       />
       <Route
         path="/methodology"
@@ -395,7 +407,16 @@ const AppRoutes = () => {
           <Route path="" element={<Navigate to="dashboard" replace />} />
         </Route>
 
-        <Route path="/field/dashboard" element={<ProtectedRoute requiredRole="field_user"><FieldDashboard /></ProtectedRoute>} />
+        <Route
+          path="/field/dashboard"
+          element={
+            <ProtectedRoute
+              allowedRoles={["field_user", "enumerator", "community_member"]}
+            >
+              <FieldDashboard />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/admin/*"
@@ -454,7 +475,8 @@ const AppRoutes = () => {
         <Route path="/userDashboard" element={<Navigate to="/user/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
 

@@ -55,3 +55,38 @@ svg {
 .join-org-toast-box {
   font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
+
+.Toastify__toast {
+  min-height: 56px;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  font-size: 14px;
+}
+
+.Toastify__toast--success {
+  background: #f0fdf4;
+  color: #166534;
+  border-left: 4px solid #22c55e;
+}
+
+.Toastify__toast--error {
+  background: #fff1f2;
+  color: #9f1239;
+  border-left: 4px solid #ef4444;
+}
+
+.Toastify__toast--info {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-left: 4px solid #3b82f6;
+}
+
+.Toastify__toast--warning {
+  background: #fffbeb;
+  color: #92400e;
+  border-left: 4px solid #f59e0b;
+}
+
+.Toastify__toast-icon {
+  width: 22px;
+}

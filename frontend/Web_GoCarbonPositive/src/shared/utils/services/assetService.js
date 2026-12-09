@@ -1,8 +1,8 @@
 import { assetApiClient as apiClient } from "@shared/utils/apiClient";
 
 export const assetService = {
-  getAllAssetStatuses: async (userId) => {
-    const response = await apiClient.get(`/assets/user/${userId}/status`);
+  getAllAssetStatuses: async (userId, config = {}) => {
+    const response = await apiClient.get(`/assets/user/${userId}/status`, config);
     return response.data;
   },
 

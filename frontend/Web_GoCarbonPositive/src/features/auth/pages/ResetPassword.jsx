@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useParams, useNavigate } from "react-router-dom";
 import "@features/auth/styles/Forgot.css";
@@ -15,6 +15,9 @@ const ResetPassword = () => {
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,7 +44,7 @@ const ResetPassword = () => {
       // ✅ success
       fireToast("RESET.SUCCESS", "success");
 
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate("/", { replace: true });
       }, 1200);
 

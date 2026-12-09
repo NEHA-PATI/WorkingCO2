@@ -61,6 +61,10 @@ function CustomDropdown({ label, placeholder, options, value, onChange, error, d
           type="button"
           className="join-org-custom-dropdown-trigger"
           onClick={() => !disabled && setOpen(o => !o)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={label || placeholder}
+          disabled={disabled}
         >
           <span
             className={
@@ -77,20 +81,29 @@ function CustomDropdown({ label, placeholder, options, value, onChange, error, d
         </button>
 
         {open && (
-          <div className="join-org-custom-dropdown-menu">
+          <div className="join-org-custom-dropdown-menu" role="listbox" aria-label={label || placeholder}>
             {options.length === 0 && (
-              <div className="join-org-custom-dropdown-option join-org-custom-dropdown-option-disabled">
+              <div role="option" aria-disabled="true" className="join-org-custom-dropdown-option join-org-custom-dropdown-option-disabled">
                 No options
               </div>
             )}
             {options.map(opt => (
               <div
                 key={opt.value}
+                role="option"
+                aria-selected={opt.value === value}
+                tabIndex={0}
                 className={
                   `join-org-custom-dropdown-option` +
                   (opt.value === value ? ' join-org-selected' : '')
                 }
                 onClick={() => handleSelect(opt)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleSelect(opt);
+                  }
+                }}
               >
                 {opt.label}
               </div>

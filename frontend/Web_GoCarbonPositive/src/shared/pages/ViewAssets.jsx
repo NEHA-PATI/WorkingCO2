@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 import { GiTreeGrowth } from "react-icons/gi";
 import { PiSolarPanelLight } from "react-icons/pi";
 import { MdElectricBolt } from "react-icons/md";
-import { ENV } from "@config/env";
+import useAuth from "@contexts/AuthContext";
 
 const ViewAssets = () => {
   const [evList, setEvList] = useState([]);
@@ -26,8 +26,8 @@ const ViewAssets = () => {
   const [assetStatuses, setAssetStatuses] = useState({});
   const [loading, setLoading] = useState(true);
 
-  const storedUser = JSON.parse(localStorage.getItem("authUser"));
-  const userId = storedUser?.u_id || ENV.DEFAULT_USER_ID;
+  const { user, authLoading } = useAuth();
+  const userId = user?.u_id;
 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
@@ -47,19 +47,28 @@ const ViewAssets = () => {
   };
 
   useEffect(() => {
-    fetchAllData();
-  }, [userId]);
+    if (authLoading) return;
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetchAllData(controller.signal);
+    return () => controller.abort();
+  }, [authLoading, userId]);
 
-  const fetchAllData = async () => {
+  const fetchAllData = async (signal) => {
     try {
       setLoading(true);
 
       const [evData, solarData, treeData, statusData] = await Promise.all([
-        evService.getAllEVs(userId).catch(() => ({ data: [] })),
-        solarService.getAllSolarPanels(userId).catch(() => ({ data: [] })),
-        treeService.getAllTrees(userId).catch(() => ({ data: [] })),
-        assetService.getAllAssetStatuses(userId).catch(() => ({})),
+        evService.getAllEVs(userId, { signal }).catch(() => ({ data: [] })),
+        solarService.getAllSolarPanels(userId, { signal }).catch(() => ({ data: [] })),
+        treeService.getAllTrees(userId, { signal }).catch(() => ({ data: [] })),
+        assetService.getAllAssetStatuses(userId, { signal }).catch(() => ({})),
       ]);
+
+      if (signal?.aborted) return;
 
       console.log("✅ EV Data:", evData);
       console.log("✅ Solar Data:", solarData);
@@ -79,10 +88,11 @@ const ViewAssets = () => {
       setTreeList(treeData.data || []);
       setAssetStatuses(statusData || {});
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Error fetching data:", error);
       toast.error("Failed to load assets");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 

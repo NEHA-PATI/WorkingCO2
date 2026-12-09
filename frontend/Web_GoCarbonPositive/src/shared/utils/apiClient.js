@@ -1,5 +1,4 @@
 import axios from "axios";
-import { fireToast } from "./toastService";
 import { ENV } from "@config/env";
 
 const apiV1Base = (value) => {
@@ -56,6 +55,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+      if (!import.meta.env.DEV) return config;
       console.log(
         `📤 [${serviceName}] ${config.method.toUpperCase()} ${config.url}`,
       );
@@ -70,6 +70,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
   // Response Interceptor - Handle Errors
   client.interceptors.response.use(
     (response) => {
+      if (!import.meta.env.DEV) return response;
       console.log(
         `✅ [${serviceName}] Response:`,
         response.status,
@@ -86,8 +87,7 @@ const createApiClient = (baseURL, serviceName = "API") => {
 
       // Handle 401 Unauthorized
       if (error.response?.status === 401) {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("authUser");
+        window.dispatchEvent(new Event("auth:session-expired"));
         // Let ProtectedRoute handle redirect - don't force navigation here
         return Promise.reject(
           new Error("Session expired. Please login again."),
@@ -126,12 +126,6 @@ const createApiClient = (baseURL, serviceName = "API") => {
             "Network error. Please check your connection and server status.",
           ),
         );
-      }
-
-      if (error.response?.status === 401) {
-        fireToast("API.UNAUTHORIZED", "error");
-      } else {
-        fireToast("API.SERVER", "error");
       }
 
       return Promise.reject(error);

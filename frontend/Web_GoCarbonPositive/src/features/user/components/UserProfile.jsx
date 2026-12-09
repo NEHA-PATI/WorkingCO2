@@ -5,6 +5,7 @@ import { Country, State } from "country-state-city";
 import "@features/user/styles/UserProfile.css";
 import { fireToast } from "@shared/utils/toastService";
 import { ENV } from "@config/env";
+import { readStoredJson } from "@shared/utils/safeStorage";
 
 const UserProfile = () => {
   const navigate = useNavigate();
@@ -192,8 +193,7 @@ const UserProfile = () => {
 
 
   const handleSubmit = async () => {
-    const storedUserRaw = localStorage.getItem("authUser");
-    const storedUser = storedUserRaw ? JSON.parse(storedUserRaw) : null;
+    const storedUser = readStoredJson("authUser");
     const u_id = storedUser?.u_id ?? null;
 
     if (!u_id) {
@@ -254,8 +254,7 @@ const UserProfile = () => {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const storedUserRaw = localStorage.getItem("authUser");
-      const storedUser = storedUserRaw ? JSON.parse(storedUserRaw) : null;
+      const storedUser = readStoredJson("authUser");
       const u_id = storedUser?.u_id ?? null;
 
       console.log("🔍 UserProfile localStorage snapshot:", {
